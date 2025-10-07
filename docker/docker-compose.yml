@@ -1,0 +1,35 @@
+version: '3.3'
+
+services:
+  db:
+    build:
+      dockerfile: ./db/Dockerfile
+    container_name: 'bookshelf_db'
+    restart: on-failure
+    ports:
+      - 16100:5432
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password1!
+      POSTGRES_DB: bookshelf_main
+      TZ: "America/New_York"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+  php:
+    build:
+      context: ./web/
+      dockerfile: ./Dockerfile
+    container_name: 'bookshelf_web'
+    ports:
+      - 9090:80
+    volumes:
+      - ./web/src/:/opt/src/
+      - ./web/www/:/var/www/html/
+      - ./web/cgi-bin/:/usr/lib/cgi-bin/
+      - ./web/log/:/opt/log/
+    depends_on:
+      - db
+    environment:
+      TZ: "America/New_York"
+volumes:
+  db-data:
