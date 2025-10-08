@@ -125,6 +125,7 @@
 
 .recent-reads button {
     float: right;
+    cursor: pointer;
 }
 
 .recent-reads h3 {
@@ -177,6 +178,7 @@ table td {
 .my-collect button {
     float: right;
     margin-right: 10px;
+    cursor: pointer;
 }
 
 .collect-table {
