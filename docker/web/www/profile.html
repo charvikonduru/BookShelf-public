@@ -1,10 +1,13 @@
 <!DOCTYPE html>
+ <!--
+Sources used: https://www.w3schools.com/html/html_tables.asp
+-->
 <html>
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Cathy Joseph - hjj2rw, Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc">
-        <meta name="title" content="Sprint 2 - Bookshelf Base Page Template">
+        <meta name="title" content="Sprint 2 - Bookshelf Profile Page">
         <title>BookShelf - profile</title>
         <link rel="stylesheet" href="styles/main.css">
     </head>
@@ -27,8 +30,45 @@
                 <input type="text" placeholder="search">
             </div>
         </section>
-        <section>
-            <p>page content</p>
-        </section>       
+        <section class="user-info">
+            <div class="pfp">
+                <img src="default_profile_pic.png" alt="default profile picture icon">
+                <h3>janedoe22</h3>
+                <button>edit profile</button>
+            </div>
+            <div class="stats">
+                <h3>5 followers</h3>
+                <h3>7 following</h3>
+                <h3>8 books read</h3>
+            </div>    
+        </section>   
+        <section class="col-4">
+            <h3>Favorite Books</h3>
+            <hr/>
+            <table>
+                <tr>
+                    <td><img src="books/front_and_center_nadal.png" alt="cover of the book Front and Center by Olivia Nadal"></td>
+                     <td><img src="books/PAP_austen.png" alt="cover of the book Pride and Prejudice by Jane Austen"></td>
+                    <td><img src="books/TOMATS_hemingway.png" alt="cover of the book The Old Man and The Sea by Hemingway"></td>
+                    <td><img src="books/the_color_purple_walker.png" alt="cover of the book The Color Purple by Alice Walker"></td>
+                </tr>
+            </table>
+        </section> 
+        <section class="col-7">
+            <h3>Recent Reads</h3>
+            <hr/>
+            <table>
+                <tr>
+                    <td><img src="books/front_and_center_nadal.png" alt="cover of the book Front and Center by Olivia Nadal"></td>
+                    <td><img src="books/tuck_everlasting_babbitt.png" alt="cover of the book Tuck Everlasting by Natalie Babbitt"></td>
+                    <td><img src="books/fahrenheit_451_bradbury.png" alt="cover of the book Fahrenheit 451 by Ray Bradbury"></td>
+                    <td><img src="books/TOMATS_hemingway.png" alt="cover of the book The Old Man and The Sea by Hemingway"></td>
+                    <td><img src="books/AIW_carroll.png" alt="cover of the book Alice's Adventures in Wonderland by Lewis Carroll"></td>
+                    <td><img src="books/PAP_austen.png" alt="cover of the book Pride and Prejudice by Jane Austen"></td>
+                    <td><img src="books/the_color_purple_walker.png" alt="cover of the book The Color Purple by Alice Walker"></td>
+                    <td><img src="books/flowers_in_the_attic_andrews.png" alt="cover of the book Flowers in the Attic by V.C. Andrews"></td>
+                </tr>
+            </table>
+        </section>   
     </body>
 </html>

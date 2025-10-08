@@ -1,3 +1,4 @@
+/*Styling for Each Page's Banner */
 .banner {
     background-color: #5d7d41;
     color: #f0cd40;
@@ -57,6 +58,7 @@
 .search-box button {
     background-color: transparent;
     border: none;
+    cursor: pointer;
 }
 
 .search-box button > img {
@@ -64,3 +66,66 @@
     height: auto;
 }
 
+/*Styling for Profile Page */
+
+.user-info {
+    font-family:'Segoe UI', Tahoma, Verdana, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+}
+
+.user-info .stats {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+    float: right;
+}
+
+.pfp {
+    display: flex;
+    align-items: center;
+    float: left;
+}
+
+.pfp h3 {
+    padding: 20px;
+}
+
+.pfp img {
+    height: 75px;
+    width: auto;
+    display: block;
+}
+
+.col-4{ width: 33.33%; }
+.col-7 { width: 58.33%; }
+.col-12 { width: 100%; }
+
+* {
+    font-family:'Segoe UI', Tahoma, Verdana, sans-serif;
+}
+
+[class="col-4"]{
+    float: left;
+}
+
+[class="col-7"]{
+    float: right;
+}
+
+table {
+    table-layout: auto;
+    width: 100%;
+}
+
+table img {
+    width: 200px;
+    height: 300px;
+    padding: 5px;
+}
+
+table td {
+    display: inline-flex;
+}
