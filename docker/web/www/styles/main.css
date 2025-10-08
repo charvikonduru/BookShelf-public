@@ -99,8 +99,10 @@
     display: block;
 }
 
+.col-2{ width: 16.67%; }
 .col-4{ width: 33.33%; }
 .col-7 { width: 58.33%; }
+.col-8 { width: 66.66%; }
 .col-12 { width: 100%; }
 
 * {
@@ -119,7 +121,6 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0px;
 }
 
 .recent-reads button {
@@ -143,4 +144,72 @@ table img {
 
 table td {
     display: inline-flex;
+}
+
+/*Styling for Collections Page */
+.explore {
+    background-color: #f0cd40;
+    width: 33.33%;
+    float: right;
+    outline: 2px solid black;
+}
+
+.explore img {
+    width: 150px;
+    height: 200px;
+    padding: 5px;
+}
+
+[class="col-8"]{
+    float: left;
+}
+
+.my-collect {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.my-collect h3 {
+    margin-bottom: 10px;
+}
+
+.my-collect button {
+    float: right;
+    margin-right: 10px;
+}
+
+.collect-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.collect-table td {
+    width: 20%;
+    text-align: center;
+    padding: 5px;
+}
+
+.collect-table img {
+    width: 150px;
+    height: 200px;
+    padding: 5px;
+}
+
+.like {
+    display: flex;
+    align-items: center;
+}
+
+.like button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+}
+
+.like button > img {
+    width: 30px;
+    height: auto;
 }
