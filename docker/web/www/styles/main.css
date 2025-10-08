@@ -115,6 +115,21 @@
     float: right;
 }
 
+.recent-reads {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0px;
+}
+
+.recent-reads button {
+    float: right;
+}
+
+.recent-reads h3 {
+    margin-bottom: 10px;
+}
+
 table {
     table-layout: auto;
     width: 100%;
