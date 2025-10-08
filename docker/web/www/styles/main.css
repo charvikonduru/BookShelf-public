@@ -213,3 +213,68 @@ table td {
     width: 30px;
     height: auto;
 }
+
+/*Styling for Home Page */
+.activity {
+    width: 66.66%;
+    justify-content: space-between;
+    align-items: center;
+    float: left;
+}
+
+.intro {
+    text-align: center;
+}
+
+.aside {
+    background-color: #f0cd40;
+    width: 33.33%;
+    float: right;
+    outline: 2px solid black;
+}
+
+.aside table img {
+    width: 150px;
+    height: 200px;
+    padding: 5px;
+}
+
+.recent-activity {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.recent-activity td {
+    width: 16.66%;
+    padding: 5px;
+}
+
+.recent-activity tr {
+    background-color: #c6bfbf;
+}
+
+#recent-activity-review {
+    width: 50%;
+    padding: 5px;
+}
+
+.recent-activity img {
+    width: 150px;
+    height: 200px;
+    padding: 5px;
+}
+
+#recent-activity-pfp {
+    height: 100px;
+    width: auto;
+}
+
+#star {
+    width: 200px;
+    height: auto;
+    padding-right: 30px;
+}
+
+.ratings {
+    display: flex;
+}
