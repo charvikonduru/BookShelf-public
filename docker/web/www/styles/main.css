@@ -280,3 +280,48 @@ table td {
 .ratings {
     display: flex;
 }
+
+
+/*Styling for Login Page */
+.login-form h2, .button-login, .create_acct {
+    text-align: center;
+}
+
+.login-box {
+    background-color: #f0cd40;
+    width: 33.333%;
+    margin: 50px auto;
+    outline: 2px solid black;
+    padding: 30px 50px;
+    font-size: 18px;
+}
+
+/* Adding space between lines*/
+input[type=text], input[type=password], .button-login{
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.input-row input {
+    padding: 10px;
+}
+
+input[type=text], input[type=password]{
+    background-color: white;
+    color: black;
+    display: inline-block;
+    border-radius: 5px;
+}
+
+.button-login {
+    font-weight: bold;
+    background-color: #5d7d41;
+    border-radius: 5px;
+    padding: 5px 15px;
+    border-width: 2px;
+    cursor: pointer;
+}
+
+.button-login:hover {
+    color: white;
+}

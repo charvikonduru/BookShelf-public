@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html>
+<!--
+Sources used: https://www.w3schools.com/html/html_forms.asp, https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/password, https://www.w3schools.com/css/css_form.asp, https://www.w3schools.com/howto/howto_css_login_form.asp
+-->
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Cathy Joseph - hjj2rw, Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc">
         <meta name="title" content="Sprint 2 - Bookshelf Base Page Template">
-        <title>BookShelf - login</title>
+        <title>BookShelf - Login</title>
         <link rel="stylesheet" href="styles/main.css">
     </head>
     <body>
@@ -27,8 +30,34 @@
                 <input type="text" placeholder="search">
             </div>
         </section>
-        <section>
-            <p>page content</p>
-        </section>       
+        <div class="login-box">
+            <section class="login-form">
+                <h2>Login</h2>
+
+                <form action="">
+                    <div class="container">
+                        <div class="input-row">
+                            <label for="usr">Username:</label>
+                            <input type="text" id="usr" placeholder="Enter your Username"  name="usr" required><br>
+                        </div>
+
+                        <div class="input-row">
+                            <label for="psw">Password (at least 8 characters):</label>
+                            <input type="password" id="psw" placeholder="Enter your Password"  name="psw" minlength="8" required><br>
+                        </div>
+                        
+                        <label>
+                            <input type="checkbox" checked="checked" name="remember"> Remember me
+                        </label><br>
+
+                        <button class="button-login" type="submit"><b>Sign In</b></button>
+                    </div>
+                </form>
+
+                <p class="create_acct">New here?
+                    <a href="#" style="text-decoration: none;">Create an account</a>
+                </p>
+            </section>
+        </div>
     </body>
 </html>
