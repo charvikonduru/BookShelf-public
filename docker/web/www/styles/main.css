@@ -145,7 +145,11 @@ table img {
     padding: 5px;
 }
 
-table th {
+table td {
+    display: inline-flex;
+}
+
+.recent-reads-table th {
     display: inline-flex;
 }
 
@@ -165,6 +169,11 @@ table th {
     width: 150px;
     height: 200px;
     padding: 5px;
+}
+
+.explore th {
+    font-size: smaller;
+    display: flex;
 }
 
 [class="col-8"]{
@@ -192,7 +201,7 @@ table th {
     width: 100%;
 }
 
-.collect-table th {
+.collect-table td {
     width: 20%;
     text-align: center;
     padding: 5px;
@@ -209,6 +218,11 @@ table th {
     flex-direction: row;
 }
 
+.collect-table th {
+    font-size: smaller;
+    display: flex;
+}
+
 @media (max-width: 1000px) {
   .collect-table {
     width: 80%;
@@ -220,7 +234,7 @@ table th {
     overflow: scroll;
   }
 
-  .collect-table th {
+  .collect-table td {
     width: 40%;
     text-align: center;
     padding: 15px;
@@ -275,12 +289,17 @@ table th {
     padding: 5px;
 }
 
+.aside th {
+    font-size: smaller;
+    display: flex;
+}
+
 .recent-activity {
     table-layout: fixed;
     width: 100%;
 }
 
-.recent-activity th {
+.recent-activity td {
     width: 16.66%;
     padding: 5px;
 }
@@ -305,12 +324,17 @@ table th {
     width: auto;
 }
 
+.recent-activity th {
+    font-size: smaller;
+    display: flex;
+}
+
 @media (max-width: 1000px) {
   .recent-activity {
     width: 100%;
   }
 
-  .recent-activity th {
+  .recent-activity td {
     overflow: scroll;
   }
 }
