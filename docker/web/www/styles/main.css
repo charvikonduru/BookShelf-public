@@ -261,6 +261,10 @@ table td {
     outline: 2px solid black;
 }
 
+.aside h3 {
+    padding-left: 10px;
+}
+
 .aside table img {
     width: 150px;
     height: 200px;
@@ -281,7 +285,7 @@ table td {
     background-color: #c6bfbf;
 }
 
-#recent-activity-review {
+.recent-activity .recent-activity-review {
     width: 50%;
     padding: 5px;
 }
@@ -292,7 +296,7 @@ table td {
     padding: 5px;
 }
 
-#recent-activity-pfp {
+.recent-activity .recent-activity-pfp {
     height: 100px;
     width: auto;
 }
@@ -307,7 +311,7 @@ table td {
   }
 }
 
-#star {
+.recent-activity .star {
     width: 200px;
     height: auto;
     padding-right: 30px;
@@ -385,6 +389,12 @@ input[type=text], input[type=password]{
     height: 275px;
     border-radius: 4px;
     margin-bottom: 8px; 
+}
+
+.review-card .star {
+    width: 200px;
+    height: auto;
+    padding-right: 30px;
 }
 
 .reviews-header {
