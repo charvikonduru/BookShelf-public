@@ -1,34 +1,61 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Cathy Joseph - hjj2rw, Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc">
-        <meta name="title" content="Sprint 2 - Bookshelf Base Page Template">
-        <title>BookShelf - reviews</title>
-        <link rel="stylesheet" href="styles/main.css">
-    </head>
-    <body>
-        <section class="banner">
-            <div class="logo">
-                <img src="bookshelf_logo.png" alt="a bookshelf with two shelves. books on the top shelf and the bottom shelf divided into two sections: one with a vase and one with more books">
-                <h1>BookShelf</h1>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="Cathy Joseph - hjj2rw, Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc">
+    <meta name="title" content="Sprint 2 - Bookshelf Reviews Page">
+    <title>BookShelf - reviews</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <section class="banner">
+        <div class="logo">
+            <img src="bookshelf_logo.png" alt="a bookshelf with two shelves. books on the top shelf and the bottom shelf divided into two sections: one with a vase and one with more books">
+            <h1>BookShelf</h1>
+        </div>
+        <nav>
+            <h2><a href="home.html">home</a></h2>
+            <h2><a href="collections.html">collections</a></h2>
+            <h2><a href="read-list.html">read-list</a></h2>
+            <h2><strong><a href="reviews.html">reviews</a></strong></h2>
+            <h2><a href="profile.html">profile</a></h2>
+            <h2><a href="login.html">login</a></h2>  
+        </nav>
+        <div class="search-box">
+            <button><img src="search_icon.png" alt="magnifying glass icon"></button>
+            <input type="text" placeholder="search">
+        </div>
+    </section>
+
+    <main class="reviews-page">
+        <div class="reviews-header">
+            <h2>My Reviews</h2>
+            <button class="add-review-btn">+ add review</button>
+        </div>
+        <hr>
+
+        <div class="reviews-grid">
+            <div class="review-card">
+                <img src="books/front_and_center_nadal.png" alt="Front and Center book cover">
+                <p>“ ”</p>
             </div>
-            <nav>
-                <h2><a href="home.html">home</a></h2>
-                <h2><a href="collections.html">collections</a></h2>
-                <h2><a href="read-list.html">read-list</a></h2>
-                <h2><strong><a href="reviews.html">reviews</a></strong></h2>
-                <h2><a href="profile.html">profile</a></h2>
-                <h2><a href="login.html">login</a></h2>  
-            </nav>
-            <div class="search-box">
-                <button><img src="search_icon.png" alt="magnifying glass icon"></button>
-                <input type="text" placeholder="search">
+
+            <div class="review-card">
+                <img src="books/the_color_purple_walker.png" alt="The Color Purple book cover">
+                <p>“A powerful story of individual and societal struggles told through unforgettable characters”</p>
             </div>
-        </section>
-        <section>
-            <p>page content</p>
-        </section>       
-    </body>
+
+            <div class="review-card">
+                <img src="books/AIW_carroll.png" alt="Alice's Adventures in Wonderland book cover">
+                <p>“Dreamy—you would be completely mad not to read this book!”</p>
+            </div>
+
+            <div class="review-card">
+                <img src="books/flowers_in_the_attic_andrews.png" alt="Flowers in the Attic book cover">
+                <p>“ ”</p>
+            </div>
+        </div>
+    </main>
+</body>
 </html>
