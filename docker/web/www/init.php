@@ -9,7 +9,7 @@
     //will add followers and following table once other user profile views become available
 
     //users table with account information (uername, password, account creation timestamp) - referenced by collections, read_lists, reviews, user_profiles
-    $query = "CREATE TABLE users (username VARCHAR(30) PRIMARY KEY, password VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
+    $query = "CREATE TABLE users (username VARCHAR(30) PRIMARY KEY, passwd VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
     $result = pg_query($db, $query);
 
     //books table with basic book information - referenced by collection_books, read_list_books, reviews, user_profiles
