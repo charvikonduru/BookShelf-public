@@ -145,7 +145,7 @@ class BookShelfController {
             );
         }
         //log out button somewhere????
-        
+
         // Destroy the session
         session_destroy();
 
@@ -258,13 +258,12 @@ class BookShelfController {
     public function addReview() {
         //will link to addCollection page to get read-list info (title, books)
         $user = $_SESSION["user_id"];
-        //need to get book info then change if condition
-        if(isset($_POST["title"]) && !empty($_POST["title"]))
+        if(isset($_POST["rating"]) && !empty($_POST["rating"]))
         {
+            $rating = $_POST["rating"];
             $comment = $_POST["comment"];
             $query = "INSERT INTO reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
-            //get stars 
-            //$result = pg_query_params($this->db, $query, [$user, $, $, $comment]);
+            //$result = pg_query_params($this->db, $query, [$user, $, $rating, $comment]);
             include("templates/reviews.php");
             return;
         }
