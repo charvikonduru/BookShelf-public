@@ -144,8 +144,6 @@ class BookShelfController {
                 $params["secure"], $params["httponly"]
             );
         }
-        //log out button somewhere????
-
         // Destroy the session
         session_destroy();
 
