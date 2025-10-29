@@ -1,7 +1,7 @@
 <?php
 
 class BookShelfController {
-
+    
     private $user, $db;
 
     /**
@@ -47,6 +47,11 @@ class BookShelfController {
         // Switch on command
         switch($command) {
             case "login":
+                if(!empty($_SESSION["username"]))
+                {
+                    $this->showProfile();
+                    break;
+                }
                 $this->login();
                 break;
             case "createUser":
@@ -150,6 +155,9 @@ class BookShelfController {
         // Destroy the session
         session_destroy();
 
+        // Start a new session
+        session_start();
+
         header("Location: ?command=login");
         exit;
     }
@@ -182,7 +190,8 @@ class BookShelfController {
         include("templates/reviews.php");
     }
 
-    public function showResults($message = "") {
+    public function showResults() {
+        $results = $_SESSION['last_search_results'] ?? [];
         include("templates/searchInfo.php");
     }
 
@@ -403,6 +412,7 @@ class BookShelfController {
             }
         }
 
+        $_SESSION['last_search_results'] = $results;
         echo json_encode(['results' => $results, 'logged_in' => true]);
         exit; // IMPORTANT: prevent any extra output
     }

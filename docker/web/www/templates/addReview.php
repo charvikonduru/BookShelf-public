@@ -35,6 +35,7 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                 <h2><a href="?command=review">reviews</a></h2>
                 <h2><a href="?command=profile">profile</a></h2>
                 <h2><a href="?command=login">login</a></h2>  
+                <h2><a href="?command=logout">logout</a></h2>
             </nav>
             <div class="search-box">
                 <form id="book-search-form" style="display: flex; align-items: center;">

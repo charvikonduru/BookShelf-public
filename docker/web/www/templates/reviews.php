@@ -18,9 +18,10 @@
             <h2><a href="?command=home">home</a></h2>
             <h2><a href="?command=collection">collections</a></h2>
             <h2><a href="?command=read-list">read-list</a></h2>
-            <h2><a href="?command=review">reviews</a></h2>
+            <h2><strong><a href="?command=review">reviews</a></strong></h2>
             <h2><a href="?command=profile">profile</a></h2>
             <h2><a href="?command=login">login</a></h2>
+            <h2><a href="?command=logout">logout</a></h2>
         </nav>
         <div class="search-box">
             <form id="book-search-form" style="display: flex; align-items: center;">

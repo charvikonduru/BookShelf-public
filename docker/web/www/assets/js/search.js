@@ -21,22 +21,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.location.href = "/index.php?command=login";
                 return;
             }
-            if (!data.results || data.results.length === 0) {
-                resultsDiv.innerHTML = '<p>No results found.</p>';
-                return;
+            else {
+                window.location.href = '/index.php?command=searchInfo';
             }
-            data.results.forEach(book => {
-                const div = document.createElement('div');
-                div.classList.add('book-result');
-                div.innerHTML = `
-                    <h3>${book.title}</h3>
-                    <p>Author: ${book.author}</p>
-                    <p>Published: ${book.first_publish_year}</p>
-                    ${book.cover ? `<img src="${book.cover}" alt="${book.title} cover">` : ''}
-                    ${book.summary ? `<p>${book.summary}</p>` : ''}
-                `;
-                resultsDiv.appendChild(div);
-            });
         })
         .catch(err => {
             console.error(err);
