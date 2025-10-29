@@ -14,14 +14,7 @@
             <img src="bookshelf_logo.png" alt="a bookshelf with two shelves. books on the top shelf and the bottom shelf divided into two sections: one with a vase and one with more books">
             <h1>BookShelf</h1>
         </div>
-        <nav>
-            <h2><a href="?command=home">home</a></h2>
-            <h2><a href="?command=collection">collections</a></h2>
-            <h2><a href="?command=read-list">read-list</a></h2>
-            <h2><strong><a href="?command=review">reviews</a></strong></h2>
-            <h2><a href="?command=profile">profile</a></h2>
-            <h2><a href="?command=login">login</a></h2>  
-    </nav>
+        <? include("nav.php"); ?>
         <div class="search-box">
             <button><img src="search_icon.png" alt="magnifying glass icon"></button>
             <input type="text" placeholder="search">
