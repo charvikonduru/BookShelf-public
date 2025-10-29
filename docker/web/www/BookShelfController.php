@@ -29,9 +29,22 @@ class BookShelfController {
      * parameter. Default is the welcome page.
      */
     public function run() {
-        // Get the command
-        $command = $_POST["command"] ?? $_GET["command"] ?? "login";
+        // Determine command
+        $command = $_POST["command"] ?? $_GET["command"] ?? "home";
 
+        // Handle AJAX searchBooks separately
+        if ($command === "searchBooks") {
+            $this->searchBooks();
+            return; // exit immediately — no templates or redirects
+        }
+
+        // Enforce login for all other pages
+        if (!isset($_SESSION["user_id"])) {
+            $this->login();
+            return; // login handles template or redirect
+        }
+
+        // Switch on command
         switch($command) {
             case "login":
                 $this->login();
@@ -41,7 +54,6 @@ class BookShelfController {
                 break;
             case "logout":
                 $this->logout();
-                $this->login();
                 break;
             case "home":
                 $this->showHome();
@@ -64,7 +76,7 @@ class BookShelfController {
             case "read-list":
                 $this->showReadLists();
                 break;
-             case "addList":
+            case "addList":
                 $this->addList();
                 break;
             case "review":
@@ -73,11 +85,12 @@ class BookShelfController {
             case "addReview":
                 $this->addReview();
                 break; 
-            case "searchBooks":
-                $this->searchBooks();
+            default:
+                $this->showHome();
                 break;
         } 
     }
+
 
     /**
      * Login function. 
@@ -119,13 +132,25 @@ class BookShelfController {
      * Logout function. 
      */
     public function logout() {
+        if(session_status() == PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $_SESSION = [];
+        if (ini_get("session.use_cookies")) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000,
+                $params["path"], $params["domain"],
+                $params["secure"], $params["httponly"]
+            );
+        }
         //log out button somewhere????
         
         // Destroy the session
         session_destroy();
 
-        // Start a new session.
-        session_start();
+        header("Location: ?command=login");
+        exit;
     }
 
     public function showLogin($message = "") {
@@ -329,20 +354,31 @@ class BookShelfController {
         return pg_num_rows($result);
     }
 
-    public function searchBooks(){
-        header ('Content-Type: application/json');
+    public function searchBooks() {
+        if (session_status() == PHP_SESSION_NONE) {
+            session_start();
+        }
 
-        $query = $_Get['q'] ?? '';
+        header('Content-Type: application/json');
+
+        $logged_in = isset($_SESSION["user_id"]);
+
+        // Always return JSON — do NOT redirect or include templates
+        if (!$logged_in) {
+            echo json_encode(['results' => [], 'logged_in' => false]);
+            exit;
+        }
+
+        $query = $_GET['q'] ?? '';
         $query = trim($query);
 
         if (empty($query)) {
-            echo json_encode(['error' => 'No search term provided']);
+            echo json_encode(['results' => [], 'logged_in' => true]);
             exit;
         }
 
         $results = [];
 
-        //Fetch from Open Library API
         $apiUrl = "http://openlibrary.org/search.json?q=" . urlencode($query) . "&limit=10";
         $apiResponse = file_get_contents($apiUrl);
 
@@ -361,9 +397,9 @@ class BookShelfController {
             }
         }
 
-        echo json_encode(['results' => $results]);
+        echo json_encode(['results' => $results, 'logged_in' => true]);
         exit;
     }
 
-    
+
 }
