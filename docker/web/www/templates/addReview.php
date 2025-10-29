@@ -1,3 +1,7 @@
+<!--
+Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hover-with-css-html, https://stackoverflow.com/questions/67124374/image-hover-is-not-working-when-hovering-on-the-next-element-or-sibling 
+-->
+
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -6,6 +10,17 @@
         <meta name="title" content="Sprint 3 - Bookshelf Add Review List Page">
         <title>BookShelf - Add Review</title>
         <link rel="stylesheet" href="styles/main.css">
+        <style>
+            .reviews-star label:hover ~ label img,
+            .reviews-star input[type="radio"]:checked ~ label img {
+                content: url("selected-single-star.png");
+            }
+
+            .reviews-star label:hover img,
+            .reviews-star label:hover ~ label img {
+                content: url("selected-single-star.png");
+            }
+        </style>
     </head>
     <body>
         <section class="banner">
@@ -26,7 +41,7 @@
                 <input type="text" placeholder="search">
             </div>
         </section>
-        <div class="login-box">
+        <div class="login-box" style="background-color: #5d7d41;">
             <section class="login-form">
                 <h2>Add Review</h2>
 
@@ -37,61 +52,20 @@
                             <input type="text" id="title" placeholder="Enter the name of your Read-list" name="title" required><br> -->
                         </div>
 
-                        <!-- <div class="reviews-star" style="display: flex; justify-content: center; align-items: center;">
-                            <?php if ($rating == 0): ?>
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 1">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 2">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 3">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
-                            <?php elseif ($rating == 1): ?>
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 2">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 3">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
-                            <?php elseif ($rating == 2): ?>
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 3">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
-                            <?php elseif ($rating == 3): ?>
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
-                                <img class="star" src="unselected-single-star.png" alt="yellow/selected star 3">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
-                            <?php elseif ($rating == 4): ?>
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 3">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 4">
-                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
-                            <?php elseif ($rating == 5): ?>
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 3">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 4">
-                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 5">
-                            <?php endif; ?>
-                            <input style="float: right; display: inline; padding-left: 10px; margin-left: 15px;" type="number" name="rating" min="1" max="5" />
-                        </div> -->
-
-                        <div class="reviews-star" style="display: flex; justify-content: center; align-items: center; flex-direction: row-reverse;">
-                            <input type="radio" id="star5" name="rating" value="5" />
+                        <div class="reviews-star" style="display: flex; justify-content: center; align-items: center; flex-direction: row-reverse">
+                            <input type="radio" id="star5" name="rating" value="5" style="display: none;">
                             <label for="star5"><img src="unselected-single-star.png" alt="star 5"></label>
 
-                            <input type="radio" id="star4" name="rating" value="4" />
+                            <input type="radio" id="star4" name="rating" value="4" style="display: none;">
                             <label for="star4"><img src="unselected-single-star.png" alt="star 4"></label>
 
-                            <input type="radio" id="star3" name="rating" value="3" />
+                            <input type="radio" id="star3" name="rating" value="3" style="display: none;">
                             <label for="star3"><img src="unselected-single-star.png" alt="star 3"></label>
 
-                            <input type="radio" id="star2" name="rating" value="2" />
+                            <input type="radio" id="star2" name="rating" value="2" style="display: none;">
                             <label for="star2"><img src="unselected-single-star.png" alt="star 2"></label>
 
-                            <input type="radio" id="star1" name="rating" value="1" />
+                            <input type="radio" id="star1" name="rating" value="1" style="display: none;">
                             <label for="star1"><img src="unselected-single-star.png" alt="star 1"></label>
                         </div>
                         
@@ -100,7 +74,7 @@
                             <input type="text" id="comment" placeholder="Add Comment"  name="comment"><br>
                         </div>
                         
-                        <button class="button-login" type="submit"><b>Submit</b></button>
+                        <button class="button-login" type="submit" style="background-color: #f0cd40;"><b>Submit</b></button>
                     </div>
                 </form>
             </section>
