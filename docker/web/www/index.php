@@ -1,3 +1,19 @@
+<?php
+    // DEBUGGING ONLY! Show all errors.
+    error_reporting(E_ALL);
+    ini_set("display_errors", 1);
+
+    spl_autoload_register(function ($classname) {
+        include "$classname.php";
+    });
+
+    // Instantiate the front controller
+    $bookshelf = new BookShelfController($_GET);
+
+    // Run the controller
+    $bookshelf->run();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -11,21 +27,4 @@
         Link to working version: https://cs4640.cs.virginia.edu/vzg5rc/BookShelf/home.html
         -->
     </head>
-    <body>
-        <?php
-            // DEBUGGING ONLY! Show all errors.
-            error_reporting(E_ALL);
-            ini_set("display_errors", 1);
-
-            spl_autoload_register(function ($classname) {
-                include "$classname.php";
-            });
-
-            // Instantiate the front controller
-            $bookshelf = new BookShelfController($_GET);
-
-            // Run the controller
-            $bookshelf->run();
-        ?>
-    </body>
 </html>
