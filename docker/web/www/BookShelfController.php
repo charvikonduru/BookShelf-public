@@ -72,7 +72,10 @@ class BookShelfController {
                 break; 
             case "addReview":
                 $this->addReview();
-                break;        
+                break; 
+            case "searchBooks":
+                $this->searchBooks();
+                break;
         } 
     }
 
@@ -325,6 +328,42 @@ class BookShelfController {
         $result = pg_query_params($this->db, $query, [$user_id]);
 
         return pg_num_rows($result);
+    }
+
+    public function searchBooks(){
+        header ('Content-Type: application/json');
+
+        $query = $_Get['q'] ?? '';
+        $query = trim($query);
+
+        if (empty($query)) {
+            echo json_encode(['error' => 'No search term provided']);
+            exit;
+        }
+
+        $results = [];
+
+        //Fetch from Open Library API
+        $apiUrl = "http://openlibrary.org/search.json?q=" . urlencode($query) . "&limit=10";
+        $apiResponse = file_get_contents($apiUrl);
+
+        if ($apiResponse !== FALSE){
+            $data = json_decode($apiResponse, true);
+            if (isset($data['docs'])){
+                foreach ($data['docs'] as $book) {
+                    $results[] = [
+                        'title' => $book['title'] ?? 'No title',
+                        'author' => $book['author_name'][0] ?? 'Unknown',
+                        'first_publish_year' => $book['first_publish_year'] ?? 'N/A',
+                        'cover' => isset($book['cover_i']) ? "https://covers.openlibrary.org/b/id/{$book['cover_i']}-M.jpg" : '',
+                        'summary' => $book['first_sentence'] ?? ''
+                    ];
+                }
+            }
+        }
+
+        echo json_encode(['results' => $results]);
+        exit;
     }
 
     
