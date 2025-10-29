@@ -55,6 +55,12 @@ class BookShelfController {
             case "profile":
                 $this->showProfile();
                 break;
+            case "editProfile":
+                $this->editProfile();
+                break;
+            case "addRecentRead":
+                $this->addRecentRead();
+                break;
             case "read-list":
                 $this->showReadLists();
                 break;
@@ -79,7 +85,7 @@ class BookShelfController {
         !empty($_POST["usr"]) && !empty($_POST["psw"])) {
             $username = $_POST["usr"];
 
-            $query = "SELECT * FROM users WHERE username = $1";
+            $query = "SELECT * FROM users WHERE username = $1;";
             $result = pg_query_params($this->db, $query, [$username]);
             $this->user = pg_fetch_assoc($result);
 
@@ -93,6 +99,7 @@ class BookShelfController {
                 return;
             }
             $_SESSION["username"] = $this->user["username"];
+            $_SESSION["user_id"] = $this->user["id"];
             //for when we have other session info to store
             //need to figure out cookies still
             //$this->initialize();
@@ -109,6 +116,8 @@ class BookShelfController {
      * Logout function. 
      */
     public function logout() {
+        //log out button somewhere????
+        
         // Destroy the session
         session_destroy();
 
@@ -125,14 +134,18 @@ class BookShelfController {
     }
 
     public function showCollections($message = "") {
+        $total_collect = $this->getTotalCollections();
         include("templates/collections.php");
     }
 
     public function showProfile($message = "") {
+        $user = $_SESSION["username"];  
+        $total_read = $this->getTotalBooksRead(); 
         include("templates/profile.php");
     }
 
     public function showReadLists($message = "") {
+        $total_lists = $this->getTotalLists();
         include("templates/read-list.php");
     }
 
@@ -154,6 +167,10 @@ class BookShelfController {
                 //insert user into users table
                 $query = "INSERT INTO users (username, passwd, account_created) VALUES ($1, $2, NOW());";
                 $result = pg_query_params($this->db, $query, [$username, password_hash($_POST["psw"], PASSWORD_DEFAULT)]);
+
+                $query = "SELECT * FROM users WHERE username = $1";
+                $result = pg_query_params($this->db, $query, [$username]);
+                $this->user = pg_fetch_assoc($result);
             }
             else
             {   
@@ -161,6 +178,7 @@ class BookShelfController {
                 return;
             }
             $_SESSION["username"] = $username;
+            $_SESSION["user_id"] = $this->user["id"];
             //for when we have other session info to store
             //need to figure out cookies still
             //$this->initialize();
@@ -175,12 +193,13 @@ class BookShelfController {
 
     public function addCollection() {
         //will link to addCollection page to get collection info (title, books)
-        $user = $_SESSION["username"];
+        $user = $_SESSION["user_id"];
+        $total_collect = $this->getTotalCollections();
         if(isset($_POST["title"]) && !empty($_POST["title"]))
         {
             //ensure user doesnt already have a collection by this name?
             $title = $_POST["title"];
-            $query = "INSERT INTO collections (username, title, likes) VALUES ($1, $2, 0);";
+            $query = "INSERT INTO collections (user_id, title, likes) VALUES ($1, $2, 0);";
             $result = pg_query_params($this->db, $query, [$user, $title]);
             //later link to page to add books to collection
             include("templates/collections.php");
@@ -192,12 +211,13 @@ class BookShelfController {
 
     public function addList() {
         //will link to addList page to get read-list info (title, books)
-        $user = $_SESSION["username"];
+        $user = $_SESSION["user_id"];
+        $total_lists = $this->getTotalLists();
         if(isset($_POST["title"]) && !empty($_POST["title"]))
         {
             //ensure user doesnt already have a read-list by this name?
             $title = $_POST["title"];
-            $query = "INSERT INTO read_lists (username, title) VALUES ($1, $2);";
+            $query = "INSERT INTO read_lists (user_id, title) VALUES ($1, $2);";
             $result = pg_query_params($this->db, $query, [$user, $title]);
             //later link to page to add books to read-list
             include("templates/read-list.php");
@@ -209,12 +229,12 @@ class BookShelfController {
 
     public function addReview() {
         //will link to addCollection page to get read-list info (title, books)
-        $user = $_SESSION["username"];
+        $user = $_SESSION["user_id"];
         //need to get book info then change if condition
         if(isset($_POST["title"]) && !empty($_POST["title"]))
         {
             $comment = $_POST["comment"];
-            $query = "INSERT INTO reviews (username, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
+            $query = "INSERT INTO reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
             //get stars 
             //$result = pg_query_params($this->db, $query, [$user, $, $, $comment]);
             include("templates/reviews.php");
@@ -223,4 +243,88 @@ class BookShelfController {
        
         include("templates/addReview.php");
     }
+
+    public function editProfile($message = "") {
+        $id = $_SESSION["user_id"];
+        $user = $_SESSION["username"];
+        $total_read = $this->getTotalBooksRead();
+        //add option to swap out the four books in favorite book section 
+        if(isset($_POST["usr"]) && !empty($_POST["usr"]))
+        {
+            $new_username = $_POST["usr"];
+            $query = "SELECT * FROM users WHERE username = $1;";
+            $result = pg_query_params($this->db, $query, [$new_username]);
+            $this->user = pg_fetch_assoc($result);
+
+            if(!$this->user) {
+                $query = "UPDATE users SET username = $1 WHERE id = $2;";
+                $result = pg_query_params($this->db, $query, [$new_username, $id]);
+                $_SESSION["username"] = $new_username;
+                $user = $_SESSION["username"];
+            }
+            else
+            {   
+                $this->editProfile("Username already taken/Account already exists");
+                return;
+            }
+            
+            include("templates/profile.php");
+            return;
+        }
+       
+        include("templates/editProfile.php");
+    }
+
+    public function addRecentRead()
+    {
+        $id = $_SESSION["user_id"];
+        $user = $_SESSION["username"];
+        $total_read = $this->getTotalBooksRead();
+
+        //add search functionality for book similar to search bar
+        //change to something to indicate a book id was entered
+        if(isset($_POST["usr"]) && !empty($_POST["usr"]))
+        {
+            $query = "INSERT INTO user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
+            //get book id
+            //$result = pg_query_params($this->db, $query, [$id, $]);
+
+            include("templates/profile.php");
+            return;
+        }
+       
+        //temporariily just show user profile until we are able to get book search functionality, then will link to a book adding page which can hopefully be reused when adding books to collections, reviews, and read-lists
+        include("templates/profile.php");
+        //include("templates/addBook.php");
+    }
+
+
+    public function getTotalBooksRead()
+    {
+        $user_id = $_SESSION["user_id"];
+        $query = "SELECT * FROM user_profile WHERE user_id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+
+        return pg_num_rows($result);
+    }
+
+    public function getTotalCollections()
+    {
+        $user_id = $_SESSION["user_id"];
+        $query = "SELECT * FROM collections WHERE user_id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+
+        return pg_num_rows($result);
+    }
+
+    public function getTotalLists()
+    {
+        $user_id = $_SESSION["user_id"];
+        $query = "SELECT * FROM read_lists WHERE user_id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+
+        return pg_num_rows($result);
+    }
+
+    
 }

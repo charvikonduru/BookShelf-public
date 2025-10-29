@@ -33,13 +33,15 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         <section class="user-info">
             <div class="pfp">
                 <img src="default_profile_pic.png" alt="default profile picture icon">
-                <h3>janedoe22</h3>
-                <button>edit profile</button>
+                <h3><?=$user?></h3>
+                <form action="?command=editProfile" method="post">
+                    <button type="submit">edit profile</button>
+                </form> 
             </div>
             <div class="stats">
                 <h3>5 followers</h3>
                 <h3>7 following</h3>
-                <h3>8 books read</h3>
+                <h3><?=$total_read?> books read</h3>
             </div>    
         </section>   
         <section class="col-4">
@@ -57,7 +59,9 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         <section class="col-7">
             <div class="recent-reads">
                 <h3>Recent Reads</h3>
-                <button>add book</button>
+                <form action="?command=addRecentRead" method="post">
+                    <button type="submit">add book</button>
+                </form>
             </div>
             <hr>
             <table class="recent-reads-table">

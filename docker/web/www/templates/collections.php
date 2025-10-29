@@ -70,7 +70,7 @@
                             </div>
                         </figcaption></figure></td>
                 </tr>
-                <tr><th colspan="4" scope="row">4 collections</th></tr>
+                <tr><th colspan="4" scope="row"><?=$total_collect?> collections</th></tr>
             </table>
         </section>     
         <section class="explore">

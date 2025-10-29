@@ -46,7 +46,7 @@
                     <td><figure><img src="books/movie-collect.png" alt="stagered book stack  with the Twilight saga: Breaking Dawn by Stephenie Meyer on top"><figcaption><h4>Movie Adapted</h4></figcaption></figure></td>
                 </tr>
                 <tr>
-                    <th colspan="6" scope="row">6 lists</th>
+                    <th colspan="6" scope="row"><?=$total_lists?> lists</th>
                 </tr>
             </table>
         </section>     

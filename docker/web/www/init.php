@@ -9,7 +9,7 @@
     //will add followers and following table once other user profile views become available
 
     //users table with account information (uername, password, account creation timestamp) - referenced by collections, read_lists, reviews, user_profiles
-    $query = "CREATE TABLE users (username VARCHAR(30) PRIMARY KEY, passwd VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
+    $query = "CREATE TABLE users (id SERIAL PRIMARY KEY, username VARCHAR(30) UNIQUE NOT NULL, passwd VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
     $result = pg_query($db, $query);
 
     //books table with basic book information - referenced by collection_books, read_list_books, reviews, user_profiles
@@ -17,7 +17,7 @@
     $result = pg_query($db, $query);
 
     //public book collections - references users, referenced by collection_books
-    $query = "CREATE TABLE collections (id SERIAL PRIMARY KEY, username VARCHAR(30) NOT NULL REFERENCES users (username) ON DELETE CASCADE, title VARCHAR(75) NOT NULL, likes INTEGER NOT NULL DEFAULT 0);";
+    $query = "CREATE TABLE collections (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL, likes INTEGER NOT NULL DEFAULT 0);";
     $result = pg_query($db, $query);
 
     //books associated with collections - references collections and books
@@ -25,7 +25,7 @@
     $result = pg_query($db, $query);
 
     //private read lists - references users, referenced by read_list_books
-    $query = "CREATE TABLE read_lists (id SERIAL PRIMARY KEY, username VARCHAR(30) NOT NULL REFERENCES users (username) ON DELETE CASCADE, title VARCHAR(75) NOT NULL);";
+    $query = "CREATE TABLE read_lists (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL);";
     $result = pg_query($db, $query);
 
     //books associated with read lists - references read_lists and books
@@ -33,11 +33,11 @@
     $result = pg_query($db, $query);
 
     //book reviews - references users and books
-    $query = "CREATE TABLE reviews (id SERIAL PRIMARY KEY, username VARCHAR(30) NOT NULL REFERENCES users (username) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE, stars INTEGER CHECK (stars BETWEEN 1 AND 5) NOT NULL DEFAULT 1, comment TEXT, UNIQUE (username, book_id));";
+    $query = "CREATE TABLE reviews (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE, stars INTEGER CHECK (stars BETWEEN 1 AND 5) NOT NULL DEFAULT 1, comment TEXT, UNIQUE (user_id, book_id));";
     $result = pg_query($db, $query);
 
     //user profile showing books read and favorite books - references users and books
-    $query = "CREATE TABLE user_profile (username VARCHAR(30) NOT NULL REFERENCES users (username) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE, when_read TIMESTAMP NOT NULL DEFAULT NOW(), favorited BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY (username, book_id));";
+    $query = "CREATE TABLE user_profile (user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE, when_read TIMESTAMP NOT NULL DEFAULT NOW(), favorited BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY (user_id, book_id));";
     $result = pg_query($db, $query);
 
     echo "Successful Initialization";
