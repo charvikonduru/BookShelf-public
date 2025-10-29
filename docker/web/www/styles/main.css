@@ -439,3 +439,50 @@ input[type=text], input[type=password]{
 .reviews-header h3 {
     margin-bottom: 10px;
 }
+
+/* .reviews-star {
+    display: flex; 
+    width: 12.5%; 
+    align-items: center;
+    justify-content: space-between; 
+    padding: 10px 20px;
+    align-self: center;
+}
+
+.reviews-star button{
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    align-self: center;
+}
+
+.reviews-star button img {
+    width: 200px;
+    height: auto;
+    padding-right: 30px;
+} */
+
+/* Default unselected star */
+.reviews-star label img {
+    width: 40px;
+    height: 40px;
+    content: url("unselected-single-star.png");
+}
+
+.reviews-star label:hover ~ label img,
+.reviews-star input[type="radio"]:checked ~ label img {
+    content: url("selected-single-star.png");
+}
+
+.reviews-star label:hover img,
+.reviews-star label:hover ~ label img {
+    content: url("selected-single-star.png");
+}
+
+@media (max-width: 600px) {
+  .reviews-star button img {
+    width: 100px;
+    height: auto;
+    padding-right: 30px; 
+  }
+}

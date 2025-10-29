@@ -37,12 +37,70 @@
                             <input type="text" id="title" placeholder="Enter the name of your Read-list" name="title" required><br> -->
                         </div>
 
+                        <!-- <div class="reviews-star" style="display: flex; justify-content: center; align-items: center;">
+                            <?php if ($rating == 0): ?>
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 1">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 2">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 3">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
+                            <?php elseif ($rating == 1): ?>
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 2">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 3">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
+                            <?php elseif ($rating == 2): ?>
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 3">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
+                            <?php elseif ($rating == 3): ?>
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
+                                <img class="star" src="unselected-single-star.png" alt="yellow/selected star 3">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 4">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
+                            <?php elseif ($rating == 4): ?>
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 3">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 4">
+                                <img class="star" src="unselected-single-star.png" alt="gray/unselected star 5">
+                            <?php elseif ($rating == 5): ?>
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 1">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 2">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 3">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 4">
+                                <img class="star" src="selected-single-star.png" alt="yellow/selected star 5">
+                            <?php endif; ?>
+                            <input style="float: right; display: inline; padding-left: 10px; margin-left: 15px;" type="number" name="rating" min="1" max="5" />
+                        </div> -->
+
+                        <div class="reviews-star" style="display: flex; justify-content: center; align-items: center; flex-direction: row-reverse;">
+                            <input type="radio" id="star5" name="rating" value="5" />
+                            <label for="star5"><img src="unselected-single-star.png" alt="star 5"></label>
+
+                            <input type="radio" id="star4" name="rating" value="4" />
+                            <label for="star4"><img src="unselected-single-star.png" alt="star 4"></label>
+
+                            <input type="radio" id="star3" name="rating" value="3" />
+                            <label for="star3"><img src="unselected-single-star.png" alt="star 3"></label>
+
+                            <input type="radio" id="star2" name="rating" value="2" />
+                            <label for="star2"><img src="unselected-single-star.png" alt="star 2"></label>
+
+                            <input type="radio" id="star1" name="rating" value="1" />
+                            <label for="star1"><img src="unselected-single-star.png" alt="star 1"></label>
+                        </div>
+                        
                         <div class="input-row">
                             <label for="book">Comment: </label>
                             <input type="text" id="comment" placeholder="Add Comment"  name="comment"><br>
                         </div>
                         
-                        <button class="button-login" type="submit"><b>Create</b></button>
+                        <button class="button-login" type="submit"><b>Submit</b></button>
                     </div>
                 </form>
             </section>

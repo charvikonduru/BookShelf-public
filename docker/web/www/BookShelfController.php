@@ -117,7 +117,7 @@ class BookShelfController {
      */
     public function logout() {
         //log out button somewhere????
-        
+
         // Destroy the session
         session_destroy();
 
@@ -230,6 +230,7 @@ class BookShelfController {
     public function addReview() {
         //will link to addCollection page to get read-list info (title, books)
         $user = $_SESSION["user_id"];
+        $rating = 0;
         //need to get book info then change if condition
         if(isset($_POST["title"]) && !empty($_POST["title"]))
         {
