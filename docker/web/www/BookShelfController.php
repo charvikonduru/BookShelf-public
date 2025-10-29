@@ -352,38 +352,39 @@ class BookShelfController {
 
         return pg_num_rows($result);
     }
-
     public function searchBooks() {
-        if (session_status() == PHP_SESSION_NONE) {
-            session_start();
-        }
+        // Start session if not started
+        if (session_status() == PHP_SESSION_NONE) session_start();
 
+        // Disable PHP errors for JSON output
+        error_reporting(0);
+        ini_set('display_errors', 0);
+
+        // Always return JSON
         header('Content-Type: application/json');
 
-        $logged_in = isset($_SESSION["user_id"]);
-
-        // Always return JSON — do NOT redirect or include templates
-        if (!$logged_in) {
+        // Check if user is logged in
+        if (!isset($_SESSION["user_id"])) {
             echo json_encode(['results' => [], 'logged_in' => false]);
             exit;
         }
 
-        $query = $_GET['q'] ?? '';
-        $query = trim($query);
-
-        if (empty($query)) {
+        // Get search query
+        $query = trim($_GET['q'] ?? '');
+        if ($query === '') {
             echo json_encode(['results' => [], 'logged_in' => true]);
             exit;
         }
 
         $results = [];
 
+        // Call Open Library API
         $apiUrl = "http://openlibrary.org/search.json?q=" . urlencode($query) . "&limit=10";
-        $apiResponse = file_get_contents($apiUrl);
 
-        if ($apiResponse !== FALSE){
+        $apiResponse = @file_get_contents($apiUrl); // suppress errors
+        if ($apiResponse !== false) {
             $data = json_decode($apiResponse, true);
-            if (isset($data['docs'])){
+            if (isset($data['docs'])) {
                 foreach ($data['docs'] as $book) {
                     $results[] = [
                         'title' => $book['title'] ?? 'No title',
@@ -397,8 +398,6 @@ class BookShelfController {
         }
 
         echo json_encode(['results' => $results, 'logged_in' => true]);
-        exit;
+        exit; // IMPORTANT: prevent any extra output
     }
-
-
 }
