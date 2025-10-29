@@ -23,9 +23,12 @@
             <h2><a href="?command=login">login</a></h2>
         </nav>
         <div class="search-box">
-            <button><img src="search_icon.png" alt="magnifying glass icon"></button>
-            <input type="text" placeholder="search">
+            <form id="book-search-form" style="display: flex; align-items: center;">
+                <button type="submit"><img src="search_icon.png" alt="magnifying glass search icon"></button>
+                <input type="text" id="search-input" placeholder="search" required>
+            </form>
         </div>
+        <div id="search-results"></div>
     </section>
 
     <main>
@@ -55,5 +58,6 @@
             </div>
         </div>
     </main>
+    <script src="assets/js/search.js"></script>  
 </body>
 </html>

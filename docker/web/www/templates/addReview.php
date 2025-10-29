@@ -37,9 +37,12 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                 <h2><a href="?command=login">login</a></h2>  
             </nav>
             <div class="search-box">
-                <button><img src="search_icon.png" alt="magnifying glass icon"></button>
-                <input type="text" placeholder="search">
+                <form id="book-search-form" style="display: flex; align-items: center;">
+                    <button type="submit"><img src="search_icon.png" alt="magnifying glass search icon"></button>
+                    <input type="text" id="search-input" placeholder="search" required>
+                </form>
             </div>
+            <div id="search-results"></div>
         </section>
         <div class="login-box" style="background-color: #5d7d41;">
             <section class="login-form">
@@ -79,5 +82,6 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                 </form>
             </section>
         </div>
+        <script src="assets/js/search.js"></script>  
     </body>
 </html>
