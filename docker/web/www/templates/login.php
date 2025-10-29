@@ -31,7 +31,6 @@ Sources used: https://www.w3schools.com/html/html_forms.asp, https://developer.m
                     <input type="text" id="search-input" placeholder="search" required>
                 </form>
             </div>
-            <div id="search-results"></div>
         </section>
         <div class="login-box">
             <section class="login-form">
@@ -62,6 +61,7 @@ Sources used: https://www.w3schools.com/html/html_forms.asp, https://developer.m
                 </form>
             </section>
         </div>
+        <div id="search-results"></div>
         <script src="assets/js/search.js"></script>  
     </body>
 </html>

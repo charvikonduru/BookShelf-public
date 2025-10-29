@@ -42,7 +42,6 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                     <input type="text" id="search-input" placeholder="search" required>
                 </form>
             </div>
-            <div id="search-results"></div>
         </section>
         <div class="login-box" style="background-color: #5d7d41;">
             <section class="login-form">
@@ -82,6 +81,7 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                 </form>
             </section>
         </div>
+        <div id="search-results"></div>
         <script src="assets/js/search.js"></script>  
     </body>
 </html>

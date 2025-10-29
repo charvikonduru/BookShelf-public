@@ -85,6 +85,9 @@ class BookShelfController {
             case "addReview":
                 $this->addReview();
                 break; 
+            case "searchInfo":
+                $this->showResults();
+                break;
             default:
                 $this->showHome();
                 break;
@@ -177,6 +180,10 @@ class BookShelfController {
 
     public function showReviews($message = "") {
         include("templates/reviews.php");
+    }
+
+    public function showResults($message = "") {
+        include("templates/searchInfo.php");
     }
 
     public function createUser()
@@ -350,6 +357,7 @@ class BookShelfController {
 
         return pg_num_rows($result);
     }
+
     public function searchBooks() {
         // Start session if not started
         if (session_status() == PHP_SESSION_NONE) session_start();

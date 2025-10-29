@@ -28,7 +28,6 @@
                     <input type="text" id="search-input" placeholder="search" required>
                 </form>
             </div>
-            <div id="search-results"></div>
         </section>
         <section>
             <div class="activity">
@@ -105,7 +104,7 @@
                 </table>
             </section>
         </section>  
-        <?=$message?>  
+        <div id="search-results"></div>
         <script src="assets/js/search.js"></script>   
     </body>
 </html>

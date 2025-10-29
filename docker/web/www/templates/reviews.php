@@ -28,7 +28,6 @@
                 <input type="text" id="search-input" placeholder="search" required>
             </form>
         </div>
-        <div id="search-results"></div>
     </section>
 
     <main>
@@ -58,6 +57,7 @@
             </div>
         </div>
     </main>
+    <div id="search-results"></div>
     <script src="assets/js/search.js"></script>  
 </body>
 </html>

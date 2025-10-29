@@ -31,7 +31,6 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                     <input type="text" id="search-input" placeholder="search" required>
                 </form>
             </div>
-            <div id="search-results"></div>
         </section>
         <section class="user-info">
             <div class="pfp">
@@ -80,6 +79,7 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                 </tr>
             </table>
         </section> 
+        <div id="search-results"></div>
         <script src="assets/js/search.js"></script>    
     </body>
 </html>
