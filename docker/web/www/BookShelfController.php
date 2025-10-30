@@ -93,6 +93,9 @@ class BookShelfController {
             case "searchInfo":
                 $this->showResults();
                 break;
+            case "addBook":
+                $this->addBook();
+                break;
             default:
                 $this->showHome();
                 break;
@@ -193,6 +196,61 @@ class BookShelfController {
     public function showResults() {
         $results = $_SESSION['last_search_results'] ?? [];
         include("templates/searchInfo.php");
+    }
+
+    public function addBook() {
+        // $_SESSION["to_be_selected"] = true;
+        $user = $_SESSION["user_id"];
+        if(isset($_POST["type"]) && isset($_POST["title"]))
+        {
+            $type = $_POST["type"];
+            $type_title = $_POST["title"];
+            $_SESSION["type"] = $_POST["type"];
+            $_SESSION["type_title"] = $_POST["title"];
+        }
+        else{
+            $type = $_SESSION["type"];
+            $type_title =  $_SESSION["type_title"];
+        }
+
+        if ($type == "Collection") {
+            $query = "ISELECT * FROM collections WHERE user_id = $1 AND title = $2;";
+            $result = pg_query_params($db, $query, [$user, $type_title]);
+            if(pg_num_rows($result) == 0)
+            {
+                $query = "INSERT INTO collections (user_id, title, likes) VALUES ($1, $2, 0);";
+                $result = pg_query_params($db, $query, [$user, $type_title]);
+
+                $query = "ISELECT * FROM collections WHERE user_id = $1 AND title = $2;";
+                $result = pg_query_params($db, $query, [$user, $type_title]);
+            }
+            $this->entry = pg_fetch_assoc($result);
+            $collection_id = $entry['id']
+            $query = "INSERT INTO collections_books (collection_id, book_id) VALUES ($1, $2);";
+            $result = pg_query_params($db, $query, [$collection_id, $book]);
+            
+            include("templates/collections.php");
+            return;
+        }
+        else if ($type == "Read-List") {
+            $query = "INSERT INTO read_lists (user_id, title) VALUES ($1, $2);";
+            $result = pg_query_params($db, $query, [$user, $type_title]);
+            include("templates/read-list.php");
+            return;
+        }
+        else if ($type == "Review") {
+            $query = "INSERT INTO reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
+            $result = pg_query_params($db, $query, [$user, $book, $stars, $comment]);
+            include("templates/reviews.php");
+            return;
+        }
+        else if ($type == "Recent Reads") {
+            $query = "INSERT INTO user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
+            $result = pg_query_params($db, $query, [$user, $book]);
+            include("templates/profile.php");
+            return;
+        }
+        include("templates/addBooks.php");
     }
 
     public function createUser()

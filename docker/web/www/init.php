@@ -17,7 +17,7 @@
     $result = pg_query($db, $query);
 
     //public book collections - references users, referenced by collection_books
-    $query = "CREATE TABLE collections (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL, likes INTEGER NOT NULL DEFAULT 0);";
+    $query = "CREATE TABLE collections (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL, likes INTEGER NOT NULL DEFAULT 0, UNIQUE(user_id, title));";
     $result = pg_query($db, $query);
 
     //books associated with collections - references collections and books
@@ -25,7 +25,7 @@
     $result = pg_query($db, $query);
 
     //private read lists - references users, referenced by read_list_books
-    $query = "CREATE TABLE read_lists (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL);";
+    $query = "CREATE TABLE read_lists (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL, UNIQUE(user_id, title));";
     $result = pg_query($db, $query);
 
     //books associated with read lists - references read_lists and books

@@ -33,16 +33,12 @@
             <section class="login-form">
                 <h2>Add Collection</h2>
 
-                <form action="?command=addCollection" method="post">
+                <form action="?command=addBook" method="post">
+                    <input type="hidden" value="Collection" name="type">
                     <div class="container">
                         <div class="input-row">
                             <label for="title">Collection Title:</label>
                             <input type="text" id="title" placeholder="Enter the name of your Collecion" name="title" required><br>
-                        </div>
-
-                        <div class="input-row">
-                            <!-- <label for="book">Find Book: </label> -->
-                            <!-- <input type="text" id="book" placeholder="Find Book"  name="book"><br> -->
                         </div>
                         
                         <button class="button-login" type="submit"><b>Create</b></button>
