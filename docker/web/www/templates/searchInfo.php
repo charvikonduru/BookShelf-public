@@ -47,33 +47,29 @@ Sources used: https://stackoverflow.com/questions/68175931/how-to-dynamically-st
             </div>
         </section>
 
-        <table class="recent-reads-table">
-            <tr>
-                <th scope="col"><div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; padding-left: 20px; padding-right: 20px;" id="search-results"></div></th>
-            </tr>
-        </table>   
+        <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; padding: 20px; gap: 20px;">
+            <?php if (empty($results)): ?>
+                <p>No results found.</p>
+            <?php else: ?>
+                <?php foreach ($results as $idx => $book): ?>
+                    <div class="book-result">
+                        <h3><?= htmlspecialchars($book['title']) ?></h3>
+                        <p>Author: <?= htmlspecialchars($book['author']) ?></p>
+                        <p>Published: <?= htmlspecialchars($book['first_publish_year']) ?></p>
+                        <?php if (!empty($book['cover'])): ?>
+                            <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                        <?php endif; ?>
+                        
+                        <form action="?command=addToCurrentlyReading" method="post">
+                            <input type="hidden" name="book_index" value="<?= $idx ?>">
+                            <button type="submit">Add to Currently Reading</button>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
         <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const data = <?php echo $encodedResults; ?>;
-                const resultsDiv = document.getElementById('search-results');
-
-                if (!data.results || data.results.length === 0) {
-                    resultsDiv.innerHTML = '<p>No results found.</p>';
-                } else {
-                    data.results.forEach(book => {
-                        const div = document.createElement('div');
-                        div.classList.add('book-result');
-                        div.innerHTML = `
-                            <h3>${book.title}</h3>
-                            <p>Author: ${book.author}</p>
-                            <p>Published: ${book.first_publish_year}</p>
-                            ${book.cover ? `<img src="${book.cover}" alt="${book.title} cover">` : ''}
-                            ${book.summary ? `<p>${book.summary}</p>` : ''}
-                        `;
-                        resultsDiv.appendChild(div);
-                    }); 
-                }
-            });
+            // Keep the script tag for any future JavaScript functionality we might need
         </script>
     </body>
 </html>

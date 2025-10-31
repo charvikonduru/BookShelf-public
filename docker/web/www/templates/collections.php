@@ -73,7 +73,7 @@
                             </div>
                         </figcaption></figure></td>
                 </tr>
-                <tr><th colspan="4" scope="row"><?=$total_collect?> collections</th></tr>
+                <!--<tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>-->
             </table>
         </section>     
         <section class="explore">
@@ -121,6 +121,27 @@
                 </tr>
             </table>  
         </section>  
+        <div class="currently-reading">
+            <h2>Currently Reading</h2>
+            
+            <!-- Show current books -->
+            <?php if (!empty($reading_list)): ?>
+                <?php foreach ($reading_list as $book): ?>
+                    <div class="book-entry">
+                        <h3><?= htmlspecialchars($book['title']) ?></h3>
+                        <p>By <?= htmlspecialchars($book['author']) ?></p>
+                        
+                        <!-- Remove book -->
+                        <form action="?command=removeFromCurrentlyReading" method="post">
+                            <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
+                            <button type="submit">Remove</button>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p>No books in your Currently Reading Collection.</p>
+            <?php endif; ?>
+        </div>
         <div id="search-results"></div>
         <script src="assets/js/search.js"></script>  
     </body>

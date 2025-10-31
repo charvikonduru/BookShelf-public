@@ -96,6 +96,12 @@ class BookShelfController {
             case "addBook":
                 $this->addBook();
                 break;
+            case "addToCurrentlyReading":
+                $this->addToCurrentlyReading();
+                break;
+            case "removeFromCurrentlyReading":
+                $this->removeFromCurrentlyReading();
+                break;
             default:
                 $this->showHome();
                 break;
@@ -173,8 +179,18 @@ class BookShelfController {
         include("templates/home.php");
     }
 
-    public function showCollections($message = "") {
-        $total_collect = $this->getTotalCollections();
+    public function showCollections() {
+        $user_id = $_SESSION['user_id'];
+        
+        // Get Currently Reading collection and its books
+        $query = "SELECT b.id, b.title, b.author 
+                FROM collections c
+                JOIN collection_books cb ON c.id = cb.collection_id
+                JOIN books b ON cb.book_id = b.id
+                WHERE c.user_id = $1 AND c.title = 'Currently Reading'";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $reading_list = pg_fetch_all($result) ?: [];
+        
         include("templates/collections.php");
     }
 
@@ -464,7 +480,7 @@ class BookShelfController {
                         'author' => $book['author_name'][0] ?? 'Unknown',
                         'first_publish_year' => $book['first_publish_year'] ?? 'N/A',
                         'cover' => isset($book['cover_i']) ? "https://covers.openlibrary.org/b/id/{$book['cover_i']}-M.jpg" : '',
-                        'summary' => $book['first_sentence'] ?? ''
+                        'ol_id' => $book['key'] ?? null  // Add this to track unique books
                     ];
                 }
             }
@@ -474,4 +490,76 @@ class BookShelfController {
         echo json_encode(['results' => $results, 'logged_in' => true]);
         exit; // IMPORTANT: prevent any extra output
     }
+
+    public function addToCurrentlyReading() {
+        $user_id = $_SESSION['user_id'];
+        $book_idx = $_POST['book_index'] ?? null;
+        
+        if ($book_idx === null || !isset($_SESSION['last_search_results'][$book_idx])) {
+            header("Location: ?command=collection");
+            return;
+        }
+
+        $book = $_SESSION['last_search_results'][$book_idx];
+        
+        // First check if the book already exists
+        $query = "SELECT id FROM books WHERE title = $1 AND author = $2";
+        $result = pg_query_params($this->db, $query, [$book['title'], $book['author']]);
+        $book_row = pg_fetch_assoc($result);
+        
+        if (!$book_row) {
+            // Book doesn't exist, insert it
+            $query = "INSERT INTO books (title, author) VALUES ($1, $2) RETURNING id";
+            $result = pg_query_params($this->db, $query, [$book['title'], $book['author']]);
+            $book_row = pg_fetch_assoc($result);
+        }
+        
+        $book_id = $book_row['id'];
+
+        // Get or create "Currently Reading" collection
+        $query = "SELECT id FROM collections 
+                WHERE user_id = $1 AND title = 'Currently Reading'";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        
+        if (!($collection = pg_fetch_assoc($result))) {
+            $query = "INSERT INTO collections (user_id, title, likes) 
+                    VALUES ($1, 'Currently Reading', 0) 
+                    RETURNING id";
+            $result = pg_query_params($this->db, $query, [$user_id]);
+            $collection = pg_fetch_assoc($result);
+        }
+
+        // Add book to collection
+        $query = "INSERT INTO collection_books (collection_id, book_id) 
+                VALUES ($1, $2) 
+                ON CONFLICT DO NOTHING";
+        pg_query_params($this->db, $query, [$collection['id'], $book_id]);
+
+        header("Location: ?command=collection");
+    }
+
+    public function removeFromCurrentlyReading() {
+        $user_id = $_SESSION['user_id'];
+        $book_id = $_POST['book_id'] ?? null;
+        
+        if (!$book_id) {
+            header("Location: ?command=collection");
+            return;
+        }
+
+        // Get Currently Reading collection
+        $query = "SELECT id FROM collections 
+                WHERE user_id = $1 AND title = 'Currently Reading'";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        
+        if ($collection = pg_fetch_assoc($result)) {
+            // Remove book from collection
+            $query = "DELETE FROM collection_books 
+                    WHERE collection_id = $1 AND book_id = $2";
+            pg_query_params($this->db, $query, [$collection['id'], $book_id]);
+        }
+
+        header("Location: ?command=collection");
+    }
+
 }
