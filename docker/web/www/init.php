@@ -7,7 +7,7 @@
     // ini_set("display_errors", 1);
 
     //connect to the db
-    $db = pg_connect("host=db dbname=bookshelf_main user=root password=password1!");
+    $db = pg_connect("host=pgsql.cs.virginia.edu port=5432 dbname=COMPUTING_id user=COMPUTING_ID password=PGPASSWORD");
 
     //will add followers and following table once other user profile views become available
 
