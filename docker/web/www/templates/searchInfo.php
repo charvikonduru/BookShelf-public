@@ -4,6 +4,8 @@
 
 <!-- 
 Sources used: https://stackoverflow.com/questions/68175931/how-to-dynamically-style-data-from-a-json-input-via-div-innerhtml, https://developer.mozilla.org/en-US/docs/Web/CSS/flex 
+Authors: Simone Steverson - vzg5rc , Charvi Konduru - wmd5vb
+Charvi Konduru: Assisted in formatting and implemented display of search results from open library API
 -->
 
 <html lang="en">

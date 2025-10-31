@@ -1,5 +1,9 @@
 <?php
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email
+//Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
+//Cathy Joseph: 
+//Simone Steverson:
+//Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addBook() to add books to collections, debugging
 
 class BookShelfController {
     

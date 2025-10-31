@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Simone Steverson - vzg5rc">
+        <meta name="author" content="Charvi Konduru - wmd5vb, implemented add/remove book to/from collection functionality">
         <meta name="title" content="Sprint 3 - Bookshelf Collections Page">
         <title>BookShelf - collections</title>
         <link rel="stylesheet" href="styles/main.css">

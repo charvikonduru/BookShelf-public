@@ -1,3 +1,6 @@
+//Sources: https://www.w3schools.com/js/js_api_fetch.asp, https://www.youtube.com/watch?v=37vxWr0WgQk
+//Author: Charvi Konduru - wmd5vb, Handles the search form: sends the query to the server via Fetch, then redirects the user based on login status.
+
 document.addEventListener('DOMContentLoaded', function() {
     const searchForm = document.getElementById('book-search-form');
     const searchInput = document.getElementById('search-input');
