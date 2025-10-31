@@ -1,8 +1,11 @@
 <?php
+// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email
 
 class BookShelfController {
     
     private $user, $db;
+    private $email_regex = '/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]\.[a-zA-Z]{2,4}$/';    // email must be in the correct format
+    private $psw_regex = '/^.{8,}$/';    // password must be at least 8 characters
 
     /**
      * Constructor
@@ -113,22 +116,31 @@ class BookShelfController {
      * Login function. 
      */
     public function login() {
-        //verify email and password
-        if (isset($_POST["usr"]) && isset($_POST["psw"]) &&
-        !empty($_POST["usr"]) && !empty($_POST["psw"])) {
-            $username = $_POST["usr"];
+        //verify email and password exist
+        if (isset($_POST["usr"]) && isset($_POST["psw"])) {
+            $username = $_POST["usr"] ?? "";
+            $password = $_POST["psw"] ?? "";
+
+            // validate login data
+            $validation_results = $this->validateLoginFields($username, $password);
+
+            // show login validation to user
+            if(!empty($validation_results)) {
+                $this->showLogin($validation_results);
+                return;
+            }
 
             $query = "SELECT * FROM users WHERE username = $1;";
             $result = pg_query_params($this->db, $query, [$username]);
             $this->user = pg_fetch_assoc($result);
 
             if(!$this->user) {
-                $this->showLogin("Account does not exist. Click the button below to create an account");
+                $this->showLogin(['username' => "Account does not exist. Click the button below to create an account"]);
                 return;
             }
             else if(!password_verify($_POST["psw"], $this->user["passwd"]))
             {
-                $this->showLogin("Incorrect Password");
+                $this->showLogin(['password' => "Incorrect Password"]);
                 return;
             }
             $_SESSION["username"] = $this->user["username"];
@@ -142,7 +154,30 @@ class BookShelfController {
             return;
         }
 
-        $this->showLogin("");
+        $this->showLogin([]);
+    }
+
+    // returns error messages when validating login input
+    private function validateLoginFields(string $username, string $password) {
+        $error_messages = [];
+        // 1) verify username exists
+        if(empty($username)) {
+            $error_messages['username'] = "Email address required to login.";
+        }
+        // 2) verify password exists
+        if(empty($password)) {
+            $error_messages['password'] = "Password required to login.";
+        }
+        // 3) verify username in email format
+        if(!empty($username) && !preg_match($this->email_regex, $username)) {
+            $error_messages['username'] = "Valid email address required to login.";
+        }
+        // 4) verify enough charactesr for password
+        if(!empty($password) && !preg_match($this->psw_regex, $password)) {
+            $error_messages['password'] = "Password must be at least 8 characters.";
+        }
+
+        return $error_messages;
     }
 
     /**
@@ -171,7 +206,15 @@ class BookShelfController {
         exit;
     }
 
-    public function showLogin($message = "") {
+    public function showLogin($messages = "") {
+        $message = "";
+        $errors = [];
+        if(is_array($messages)) {
+            $errors = $messages;
+        }
+        else {
+            $message = $messages;
+        }
         include("templates/login.php");
     }
 
@@ -271,9 +314,18 @@ class BookShelfController {
 
     public function createUser()
     {
-        if (isset($_POST["usr"]) && isset($_POST["psw"]) &&
-        !empty($_POST["usr"]) && !empty($_POST["psw"])) {
-            $username = $_POST["usr"];
+        if (isset($_POST["usr"]) && isset($_POST["psw"])) {
+            $username = $_POST["usr"] ?? "";
+            $password = $_POST["psw"] ?? "";
+
+            // validate login data
+            $validation_results = $this->validateLoginFields($username, $password);
+
+            // show login validation to user
+            if(!empty($validation_results)) {
+                $this->showLogin($validation_results);
+                return;
+            }
 
             $query = "SELECT * FROM users WHERE username = $1";
             $result = pg_query_params($this->db, $query, [$username]);
@@ -290,7 +342,8 @@ class BookShelfController {
             }
             else
             {   
-                $this->showLogin("Username already taken/Account already exists");
+                $validation_results['username'] = "Username already taken/Account already exists";
+                $this->showLogin($validation_results);
                 return;
             }
             $_SESSION["username"] = $username;

@@ -36,19 +36,34 @@ Sources used: https://www.w3schools.com/html/html_forms.asp, https://developer.m
         <div class="login-box">
             <section class="login-form">
                 <h2>Login</h2>
+                <?php $errors = $errors ?? []; ?>
 
                 <p style="font-size: smaller;"><?=$message?></p>
+
+                <?php if(!empty($errors) && !isset($errors['username']) && !isset($errors['password'])): ?>
+                    <p style="font-size: smaller; color: red;">Login failed. Please check your credentials.</p>
+                <?php endif; ?>
+
                 <form action="" method="post">
                     <div class="container">
                         <div class="input-row">
                             <label for="usr">Username:</label>
                             <input type="text" id="usr" placeholder="Enter your Username" name="usr" required><br>
+
+                            <?php if(isset($errors['username'])): ?>
+                                <p style="font-size: smaller; color: red;"><?=htmlspecialchars($errors['username'])?></p>
+                            <?php endif; ?>
+                            
                         </div>
 
                         <div class="input-row">
                             <label for="psw">Password: </label>
                             <input type="password" id="psw" placeholder="Enter your Password"  name="psw" minlength="8" required><br>
                             <p style="font-size: smaller;">Password must be at least 8 characters</p>
+
+                            <?php if(isset($errors['password'])): ?>
+                                <p style="font-size: smaller; color: red;"><?=htmlspecialchars($errors['password'])?></p>
+                            <?php endif; ?>
                         </div>
                         
                         <label>
