@@ -221,11 +221,11 @@ class BookShelfController {
                 $query = "INSERT INTO collections (user_id, title, likes) VALUES ($1, $2, 0);";
                 $result = pg_query_params($db, $query, [$user, $type_title]);
 
-                $query = "ISELECT * FROM collections WHERE user_id = $1 AND title = $2;";
+                $query = "SELECT * FROM collections WHERE user_id = $1 AND title = $2;";
                 $result = pg_query_params($db, $query, [$user, $type_title]);
             }
             $this->entry = pg_fetch_assoc($result);
-            $collection_id = $entry['id']
+            $collection_id = $entry['id'];
             $query = "INSERT INTO collections_books (collection_id, book_id) VALUES ($1, $2);";
             $result = pg_query_params($db, $query, [$collection_id, $book]);
             
