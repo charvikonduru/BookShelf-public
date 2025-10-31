@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <!--
+Authors: Cathy Joseph (added script to show user the appropriate error message for login form input)
+-->
+<!--
 Sources used: https://www.w3schools.com/html/html_forms.asp, https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/password, https://www.w3schools.com/css/css_form.asp, https://www.w3schools.com/howto/howto_css_login_form.asp, Gemini 2.5 Flash to debug and test login validation
 -->
 <html lang="en">
