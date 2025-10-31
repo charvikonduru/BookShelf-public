@@ -139,7 +139,7 @@ class BookShelfController {
                 return;
             }
 
-            $query = "SELECT * FROM users WHERE username = $1;";
+            $query = "SELECT * FROM bookshelf_users WHERE username = $1;";
             $result = pg_query_params($this->db, $query, [$username]);
             $this->user = pg_fetch_assoc($result);
 
@@ -234,9 +234,9 @@ class BookShelfController {
         
         // Get Currently Reading collection and its books
         $query = "SELECT b.id, b.title, b.author 
-                FROM collections c
-                JOIN collection_books cb ON c.id = cb.collection_id
-                JOIN books b ON cb.book_id = b.id
+                FROM bookshelf_collections c
+                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                JOIN bookshelf_books b ON cb.book_id = b.id
                 WHERE c.user_id = $1 AND c.title = 'Currently Reading'";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $reading_list = pg_fetch_all($result) ?: [];
@@ -280,38 +280,38 @@ class BookShelfController {
 
         //*NEEDS TO BE UPDATED BASED ON ADDITIONS TO IDENTIFY BOOKS, THEN CAN BE FIXED AND REIMPLEMENTED*
         // if ($type == "Collection") {
-        //     $query = "SELECT * FROM collections WHERE user_id = $1 AND title = $2;";
+        //     $query = "SELECT * FROM bookshelf_collections WHERE user_id = $1 AND title = $2;";
         //     $result = pg_query_params($db, $query, [$user, $type_title]);
         //     if(pg_num_rows($result) == 0)
         //     {
-        //         $query = "INSERT INTO collections (user_id, title, likes) VALUES ($1, $2, 0);";
+        //         $query = "INSERT INTO bookshelf_collections (user_id, title, likes) VALUES ($1, $2, 0);";
         //         $result = pg_query_params($db, $query, [$user, $type_title]);
 
-        //         $query = "SELECT * FROM collections WHERE user_id = $1 AND title = $2;";
+        //         $query = "SELECT * FROM bookshelf_collections WHERE user_id = $1 AND title = $2;";
         //         $result = pg_query_params($db, $query, [$user, $type_title]);
         //     }
         //     $this->entry = pg_fetch_assoc($result);
         //     $collection_id = $entry['id'];
-        //     $query = "INSERT INTO collections_books (collection_id, book_id) VALUES ($1, $2);";
+        //     $query = "INSERT INTO bookshelf_collections_books (collection_id, book_id) VALUES ($1, $2);";
         //     $result = pg_query_params($db, $query, [$collection_id, $book]);
             
         //     include("templates/collections.php");
         //     return;
         // }
         // else if ($type == "Read-List") {
-        //     $query = "INSERT INTO read_lists (user_id, title) VALUES ($1, $2);";
+        //     $query = "INSERT INTO bookshelf_read_lists (user_id, title) VALUES ($1, $2);";
         //     $result = pg_query_params($db, $query, [$user, $type_title]);
         //     include("templates/read-list.php");
         //     return;
         // }
         // else if ($type == "Review") {
-        //     $query = "INSERT INTO reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
+        //     $query = "INSERT INTO bookshelf_reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
         //     $result = pg_query_params($db, $query, [$user, $book, $stars, $comment]);
         //     include("templates/reviews.php");
         //     return;
         // }
         // else if ($type == "Recent Reads") {
-        //     $query = "INSERT INTO user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
+        //     $query = "INSERT INTO bookshelf_user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
         //     $result = pg_query_params($db, $query, [$user, $book]);
         //     include("templates/profile.php");
         //     return;
@@ -334,16 +334,16 @@ class BookShelfController {
                 return;
             }
 
-            $query = "SELECT * FROM users WHERE username = $1";
+            $query = "SELECT * FROM bookshelf_users WHERE username = $1";
             $result = pg_query_params($this->db, $query, [$username]);
             $this->user = pg_fetch_assoc($result);
 
             if(!$this->user) {
                 //insert user into users table
-                $query = "INSERT INTO users (username, passwd, account_created) VALUES ($1, $2, NOW());";
+                $query = "INSERT INTO bookshelf_users (username, passwd, account_created) VALUES ($1, $2, NOW());";
                 $result = pg_query_params($this->db, $query, [$username, password_hash($_POST["psw"], PASSWORD_DEFAULT)]);
 
-                $query = "SELECT * FROM users WHERE username = $1";
+                $query = "SELECT * FROM bookshelf_users WHERE username = $1";
                 $result = pg_query_params($this->db, $query, [$username]);
                 $this->user = pg_fetch_assoc($result);
             }
@@ -425,12 +425,12 @@ class BookShelfController {
         if(isset($_POST["usr"]) && !empty($_POST["usr"]))
         {
             $new_username = $_POST["usr"];
-            $query = "SELECT * FROM users WHERE username = $1;";
+            $query = "SELECT * FROM bookshelf_users WHERE username = $1;";
             $result = pg_query_params($this->db, $query, [$new_username]);
             $this->user = pg_fetch_assoc($result);
 
             if(!$this->user) {
-                $query = "UPDATE users SET username = $1 WHERE id = $2;";
+                $query = "UPDATE bookshelf_users SET username = $1 WHERE id = $2;";
                 $result = pg_query_params($this->db, $query, [$new_username, $id]);
                 $_SESSION["username"] = $new_username;
                 $user = $_SESSION["username"];
@@ -475,7 +475,7 @@ class BookShelfController {
     public function getTotalBooksRead()
     {
         $user_id = $_SESSION["user_id"];
-        $query = "SELECT * FROM user_profile WHERE user_id = $1;";
+        $query = "SELECT * FROM bookshelf_user_profile WHERE user_id = $1;";
         $result = pg_query_params($this->db, $query, [$user_id]);
 
         return pg_num_rows($result);
@@ -484,7 +484,7 @@ class BookShelfController {
     public function getTotalCollections()
     {
         $user_id = $_SESSION["user_id"];
-        $query = "SELECT * FROM collections WHERE user_id = $1;";
+        $query = "SELECT * FROM bookshelf_collections WHERE user_id = $1;";
         $result = pg_query_params($this->db, $query, [$user_id]);
 
         return pg_num_rows($result);
@@ -493,7 +493,7 @@ class BookShelfController {
     public function getTotalLists()
     {
         $user_id = $_SESSION["user_id"];
-        $query = "SELECT * FROM read_lists WHERE user_id = $1;";
+        $query = "SELECT * FROM bookshelf_read_lists WHERE user_id = $1;";
         $result = pg_query_params($this->db, $query, [$user_id]);
 
         return pg_num_rows($result);
@@ -561,13 +561,13 @@ class BookShelfController {
         $book = $_SESSION['last_search_results'][$book_idx];
         
         // First check if the book already exists
-        $query = "SELECT id FROM books WHERE title = $1 AND author = $2";
+        $query = "SELECT id FROM bookshelf_books WHERE title = $1 AND author = $2";
         $result = pg_query_params($this->db, $query, [$book['title'], $book['author']]);
         $book_row = pg_fetch_assoc($result);
         
         if (!$book_row) {
             // Book doesn't exist, insert it
-            $query = "INSERT INTO books (title, author) VALUES ($1, $2) RETURNING id";
+            $query = "INSERT INTO bookshelf_books (title, author) VALUES ($1, $2) RETURNING id";
             $result = pg_query_params($this->db, $query, [$book['title'], $book['author']]);
             $book_row = pg_fetch_assoc($result);
         }
@@ -575,7 +575,7 @@ class BookShelfController {
         $book_id = $book_row['id'];
 
         // Get or create "Currently Reading" collection
-        $query = "SELECT id FROM collections 
+        $query = "SELECT id FROM bookshelf_collections 
                 WHERE user_id = $1 AND title = 'Currently Reading'";
         $result = pg_query_params($this->db, $query, [$user_id]);
         
@@ -606,13 +606,13 @@ class BookShelfController {
         }
 
         // Get Currently Reading collection
-        $query = "SELECT id FROM collections 
+        $query = "SELECT id FROM bookshelf_collections 
                 WHERE user_id = $1 AND title = 'Currently Reading'";
         $result = pg_query_params($this->db, $query, [$user_id]);
         
         if ($collection = pg_fetch_assoc($result)) {
             // Remove book from collection
-            $query = "DELETE FROM collection_books 
+            $query = "DELETE FROM bookshelf_collection_books 
                     WHERE collection_id = $1 AND book_id = $2";
             pg_query_params($this->db, $query, [$collection['id'], $book_id]);
         }
