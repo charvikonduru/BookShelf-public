@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const query = searchInput.value.trim();
         if (!query) return;
 
-        fetch(`./index.php?command=searchBooks&q=${encodeURIComponent(query)}`, {
+        fetch(`index.php?command=searchBooks&q=${encodeURIComponent(query)}`, {
             method: 'GET',
             credentials: 'same-origin'
         })
@@ -22,11 +22,11 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             resultsDiv.innerHTML = '';
             if (!data.logged_in) {
-                window.location.href = "./index.php?command=login";
+                window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=login";
                 return;
             }
             else {
-                window.location.href = "./index.php?command=searchInfo";
+                window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=searchInfo";
             }
         })
         .catch(err => {
