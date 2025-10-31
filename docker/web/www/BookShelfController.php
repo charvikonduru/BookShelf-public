@@ -19,11 +19,12 @@ class BookShelfController {
     public function __construct($input) {
         // Start the session
         session_start();
+        include("db_connect.php");
 
         $this->input = $input;
 
         try {
-            $this->db = pg_connect("host=db dbname=bookshelf_main user=root password=password1!");
+            $this->db = pg_connect($connection_str);
         }
         catch(PDOException $e) {
             die("Database connection failed");
