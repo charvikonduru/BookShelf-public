@@ -4,7 +4,9 @@
 class BookShelfController {
     
     private $user, $db;
-    private $email_regex = '/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]\.[a-zA-Z]{2,4}$/';    // email must be in the correct format
+    // email must be in the correct format
+    // allow multi-character domain parts and modern TLD lengths
+    private $email_regex = '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/';
     private $psw_regex = '/^.{8,}$/';    // password must be at least 8 characters
 
     /**
@@ -41,8 +43,10 @@ class BookShelfController {
             return; // exit immediately — no templates or redirects
         }
 
-        // Enforce login for all other pages
-        if (!isset($_SESSION["user_id"])) {
+        // Allow public commands (login, createUser) when not authenticated
+        $public_commands = ["login", "createUser"];
+        if (!isset($_SESSION["user_id"]) && !in_array($command, $public_commands)) {
+            // If the requested command is not public, show login page
             $this->login();
             return; // login handles template or redirect
         }
