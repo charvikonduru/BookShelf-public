@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const query = searchInput.value.trim();
         if (!query) return;
 
-        fetch(`index.php?command=searchBooks&q=${encodeURIComponent(query)}`, {
+        fetch(`Bookshelf/index.php?command=searchBooks&q=${encodeURIComponent(query)}`, {
             method: 'GET',
             credentials: 'same-origin'
         })
