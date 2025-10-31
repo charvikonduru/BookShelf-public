@@ -3,8 +3,8 @@
     // Charvi Konduru - wmd5vb, added implementation to add and delete books from database for users based on their collections
 
     // DEBUGGING ONLY! Show all errors.
-    error_reporting(E_ALL);
-    ini_set("display_errors", 1);
+    // error_reporting(E_ALL);
+    // ini_set("display_errors", 1);
 
     //connect to the db
     include("db_connect.php");
