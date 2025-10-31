@@ -1,7 +1,7 @@
 <?php
     // DEBUGGING ONLY! Show all errors.
-    error_reporting(E_ALL);
-    ini_set("display_errors", 1);
+    // error_reporting(E_ALL);
+    // ini_set("display_errors", 1);
 
     spl_autoload_register(function ($classname) {
         include "$classname.php";
@@ -24,7 +24,7 @@
         <title>BookShelf - page</title>
         <link rel="stylesheet" href="styles/main.css">
         <!--
-        Link to working version: https://cs4640.cs.virginia.edu/vzg5rc/BookShelf/home.html
+        Link to working version: https://cs4640.cs.virginia.edu/vzg5rc/BookShelf/index.php
         -->
     </head>
 </html>

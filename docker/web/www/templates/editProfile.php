@@ -2,7 +2,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc">
+        <meta name="author" content="Simone Steverson - vzg5rc">
         <meta name="title" content="Sprint 3 - Bookshelf Edit Profile List Page">
         <title>BookShelf - Edit Profile</title>
         <link rel="stylesheet" href="styles/main.css">
@@ -46,8 +46,7 @@
                 </form>
             </section>
         </div>
-        
-        <script src="assets/js/search.js"></script>
         <div id="search-results"></div>
+        <script src="assets/js/search.js"></script>    
     </body>
 </html>

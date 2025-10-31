@@ -2,7 +2,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc">
+        <meta name="author" content="Simone Steverson - vzg5rc">
         <meta name="title" content="Sprint 3 - Bookshelf Add Read List Page">
         <title>BookShelf - Add Read-List</title>
         <link rel="stylesheet" href="styles/main.css">
@@ -31,23 +31,17 @@
         </section>
         <div class="login-box">
             <section class="login-form">
-                <h2>Add Read-List</h2>
-
-                <form action="?command=addList" method="post">
-                    <div class="container">
-                        <div class="input-row">
-                            <label for="title">Read-List Title:</label>
-                            <input type="text" id="title" placeholder="Enter the name of your Read-list" name="title" required><br>
+                <h2>Add Read-List</h2>       
+                    <form action="?command=addBook" method="post">
+                        <input type="hidden" id="Read-List" name="type">
+                        <div class="container">
+                            <div class="input-row">
+                                <label for="title">Read-List Title:</label>
+                                <input type="text" id="title" placeholder="Enter the name of your Read-list" name="title" required><br>
+                            </div>
+                            <button class="button-login" type="submit"><b>Create</b></button>
                         </div>
-
-                        <div class="input-row">
-                            <!-- <label for="book">Find Book: </label> -->
-                            <!-- <input type="text" id="book" placeholder="Find Book"  name="book"><br> -->
-                        </div>
-                        
-                        <button class="button-login" type="submit"><b>Create</b></button>
-                    </div>
-                </form>
+                    </form>
             </section>
         </div>
         <div id="search-results"></div>

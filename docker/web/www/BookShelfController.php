@@ -2,7 +2,7 @@
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
-//Simone Steverson:
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), started implementing addBooks(), worked on createUser(), created addCollection(), created addList(), created addReview(), created editProfile(), started implementing addRecentRead(), created getTotalBooksRead(), created getTotalCollections(), created getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addBook() to add books to collections, debugging
 
 class BookShelfController {
@@ -153,9 +153,7 @@ class BookShelfController {
             }
             $_SESSION["username"] = $this->user["username"];
             $_SESSION["user_id"] = $this->user["id"];
-            //for when we have other session info to store
             //need to figure out cookies still
-            //$this->initialize();
 
             //redirect to home page with a header
             header("Location: ?command=home");
@@ -266,7 +264,6 @@ class BookShelfController {
     }
 
     public function addBook() {
-        // $_SESSION["to_be_selected"] = true;
         $user = $_SESSION["user_id"];
         if(isset($_POST["type"]) && isset($_POST["title"]))
         {
@@ -280,43 +277,44 @@ class BookShelfController {
             $type_title =  $_SESSION["type_title"];
         }
 
-        if ($type == "Collection") {
-            $query = "ISELECT * FROM collections WHERE user_id = $1 AND title = $2;";
-            $result = pg_query_params($db, $query, [$user, $type_title]);
-            if(pg_num_rows($result) == 0)
-            {
-                $query = "INSERT INTO collections (user_id, title, likes) VALUES ($1, $2, 0);";
-                $result = pg_query_params($db, $query, [$user, $type_title]);
+        //*NEEDS TO BE UPDATED BASED ON ADDITIONS TO IDENTIFY BOOKS, THEN CAN BE FIXED AND REIMPLEMENTED*
+        // if ($type == "Collection") {
+        //     $query = "SELECT * FROM collections WHERE user_id = $1 AND title = $2;";
+        //     $result = pg_query_params($db, $query, [$user, $type_title]);
+        //     if(pg_num_rows($result) == 0)
+        //     {
+        //         $query = "INSERT INTO collections (user_id, title, likes) VALUES ($1, $2, 0);";
+        //         $result = pg_query_params($db, $query, [$user, $type_title]);
 
-                $query = "SELECT * FROM collections WHERE user_id = $1 AND title = $2;";
-                $result = pg_query_params($db, $query, [$user, $type_title]);
-            }
-            $this->entry = pg_fetch_assoc($result);
-            $collection_id = $entry['id'];
-            $query = "INSERT INTO collections_books (collection_id, book_id) VALUES ($1, $2);";
-            $result = pg_query_params($db, $query, [$collection_id, $book]);
+        //         $query = "SELECT * FROM collections WHERE user_id = $1 AND title = $2;";
+        //         $result = pg_query_params($db, $query, [$user, $type_title]);
+        //     }
+        //     $this->entry = pg_fetch_assoc($result);
+        //     $collection_id = $entry['id'];
+        //     $query = "INSERT INTO collections_books (collection_id, book_id) VALUES ($1, $2);";
+        //     $result = pg_query_params($db, $query, [$collection_id, $book]);
             
-            include("templates/collections.php");
-            return;
-        }
-        else if ($type == "Read-List") {
-            $query = "INSERT INTO read_lists (user_id, title) VALUES ($1, $2);";
-            $result = pg_query_params($db, $query, [$user, $type_title]);
-            include("templates/read-list.php");
-            return;
-        }
-        else if ($type == "Review") {
-            $query = "INSERT INTO reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
-            $result = pg_query_params($db, $query, [$user, $book, $stars, $comment]);
-            include("templates/reviews.php");
-            return;
-        }
-        else if ($type == "Recent Reads") {
-            $query = "INSERT INTO user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
-            $result = pg_query_params($db, $query, [$user, $book]);
-            include("templates/profile.php");
-            return;
-        }
+        //     include("templates/collections.php");
+        //     return;
+        // }
+        // else if ($type == "Read-List") {
+        //     $query = "INSERT INTO read_lists (user_id, title) VALUES ($1, $2);";
+        //     $result = pg_query_params($db, $query, [$user, $type_title]);
+        //     include("templates/read-list.php");
+        //     return;
+        // }
+        // else if ($type == "Review") {
+        //     $query = "INSERT INTO reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
+        //     $result = pg_query_params($db, $query, [$user, $book, $stars, $comment]);
+        //     include("templates/reviews.php");
+        //     return;
+        // }
+        // else if ($type == "Recent Reads") {
+        //     $query = "INSERT INTO user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
+        //     $result = pg_query_params($db, $query, [$user, $book]);
+        //     include("templates/profile.php");
+        //     return;
+        // }
         include("templates/addBooks.php");
     }
 
@@ -356,9 +354,7 @@ class BookShelfController {
             }
             $_SESSION["username"] = $username;
             $_SESSION["user_id"] = $this->user["id"];
-            //for when we have other session info to store
             //need to figure out cookies still
-            //$this->initialize();
 
             //redirect to home page with a header
             header("Location: ?command=home");

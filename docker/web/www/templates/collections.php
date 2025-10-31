@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Simone Steverson - vzg5rc">
+        <meta name="author" content="Simone Steverson - vzg5rc, wrote html and styling, add total collection count, added add collection button functionality">
         <meta name="author" content="Charvi Konduru - wmd5vb, implemented add/remove book to/from collection functionality">
         <meta name="title" content="Sprint 3 - Bookshelf Collections Page">
         <title>BookShelf - collections</title>
@@ -74,7 +74,7 @@
                             </div>
                         </figcaption></figure></td>
                 </tr>
-                <!--<tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>-->
+                <tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>
             </table>
         </section>     
         <section class="explore">
@@ -122,14 +122,15 @@
                 </tr>
             </table>  
         </section>  
+        <hr>
         <div class="currently-reading">
-            <h2>Currently Reading</h2>
+            <h3>Currently Reading</h3>
             
             <!-- Show current books -->
             <?php if (!empty($reading_list)): ?>
                 <?php foreach ($reading_list as $book): ?>
                     <div class="book-entry">
-                        <h3><?= htmlspecialchars($book['title']) ?></h3>
+                        <h4><?= htmlspecialchars($book['title']) ?></h4>
                         <p>By <?= htmlspecialchars($book['author']) ?></p>
                         
                         <!-- Remove book -->

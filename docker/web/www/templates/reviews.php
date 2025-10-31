@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="author" content="Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc">
+    <meta name="author" content="Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc (added add review button functionality)">
     <meta name="title" content="Sprint 3 - Bookshelf Reviews Page">
     <title>BookShelf - reviews</title>
     <link rel="stylesheet" href="styles/main.css">

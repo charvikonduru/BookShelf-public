@@ -6,7 +6,7 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc">
+        <meta name="author" content="Simone Steverson - vzg5rc">
         <meta name="title" content="Sprint 3 - Bookshelf Add Review List Page">
         <title>BookShelf - Add Review</title>
         <link rel="stylesheet" href="styles/main.css">
@@ -48,13 +48,8 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
             <section class="login-form">
                 <h2>Add Review</h2>
 
-                <form action="?command=addReview" method="post">
+                <form action="?command=addBook" method="post">
                     <div class="container">
-                        <div class="input-row">
-                            <!-- <label for="title">Review Title:</label>
-                            <input type="text" id="title" placeholder="Enter the name of your Read-list" name="title" required><br> -->
-                        </div>
-
                         <div class="reviews-star" style="display: flex; justify-content: center; align-items: center; flex-direction: row-reverse">
                             <input type="radio" id="star5" name="rating" value="5" style="display: none;">
                             <label for="star5"><img src="unselected-single-star.png" alt="star 5"></label>
@@ -77,7 +72,14 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                             <input type="text" id="comment" placeholder="Add Comment"  name="comment"><br>
                         </div>
                         
-                        <button class="button-login" type="submit" style="background-color: #f0cd40;"><b>Submit</b></button>
+                        <input type="hidden" id="Review" name="type">
+                        <div class="container">
+                            <div class="input-row">
+                                <label for="title">Review Title:</label>
+                                <input type="text" id="title" placeholder="Enter a title for your Review" name="title" required><br>
+                            </div>
+                            <button class="button-login" type="submit" style="background-color: #f0cd40;"><b>Submit</b></button>
+                        </div>     
                     </div>
                 </form>
             </section>

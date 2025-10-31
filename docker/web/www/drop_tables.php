@@ -1,7 +1,8 @@
 <?php
+    //Author: Simone Steverson - vzg5rc, wrote db connection, wrote code to create and execute queries to drop tables if they exist
     // DEBUGGING ONLY! Show all errors.
-    error_reporting(E_ALL);
-    ini_set("display_errors", 1);
+    // error_reporting(E_ALL);
+    // ini_set("display_errors", 1);
 
     //connect to the db
     $db = pg_connect("host=db dbname=bookshelf_main user=root password=password1!");
