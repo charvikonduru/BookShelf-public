@@ -72,7 +72,7 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                             <input type="text" id="comment" placeholder="Add Comment"  name="comment"><br>
                         </div>
                         
-                        <input type="hidden" id="Review" name="type">
+                        <input type="hidden" value="Review" id="Review" name="add_type">
                         <div class="container">
                             <div class="input-row">
                                 <label for="title">Review Title:</label>

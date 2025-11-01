@@ -1,5 +1,5 @@
 <!-- 
- Sources used: https://www.w3schools.com/jsref/prop_element_classlist.asp
+ Sources used: https://www.w3schools.com/jsref/prop_element_classlist.asp, https://www.w3schools.com/js/js_array_methods.asp#mark_splice
 -->
 
 <html lang="en">
@@ -102,9 +102,11 @@
                                 const searchInput = document.getElementById('add-search-input');
                                 const resultsDiv = document.getElementById('add-search-results');
                                 const selectedDiv = document.getElementById('selected-results');
+                                const hiddenSendSelect = document.getElementById('send-select');
 
-                                if (!searchForm || !searchInput || !resultsDiv) return;
-
+                                if (!searchForm || !searchInput || !resultsDiv || !selectedDiv || !hiddenSendSelect) return;
+                                
+                                const selectId = [];
                                 searchForm.addEventListener('submit', function(e) {
                                     e.preventDefault();
                                     const query = searchInput.value.trim();
@@ -120,6 +122,7 @@
                                         if (!data.results || data.results.length === 0) {
                                             resultsDiv.innerHTML = '<p>No results found.</p>';
                                         } else {
+                                           
                                             data.results.forEach(book => {
                                                 const div = document.createElement('div');
                                                 div.classList.add('book-result');
@@ -134,26 +137,33 @@
                                                 div.addEventListener('click', () => {
                                                     const selected = div.cloneNode(true);
                                                     selectedDiv.append(selected);
+                                                    selectId.push({title: book.title, author: book.author});
                                                     div.classList.toggle('selected');
-                                                   
+                                                    hiddenSendSelect.value = JSON.stringify(selectId);
+
                                                     selected.addEventListener('click', () => {
                                                         selected.remove();
+                                                        const index = selectId.findIndex(added => added.title === book.title && added.author === book.author);
+                                                        selectId.splice(index, 1);
                                                     });
                                                     
                                                 });
                                                 
                                                 resultsDiv.appendChild(div);
+                                                
                                             }); 
                                         }
                                     })
                                     .catch(err => {
                                         console.error(err);
                                         resultsDiv.innerHTML = '<p>Error fetching results.</p>';
-                                    });
+                                    });    
                                 });
+                                
                             });
                         </script>
                         <form action="?command=addBook" method="post">
+                            <input type="hidden" name="selectedBooks" id="send-select" value="">
                             <button class="button-login" type="submit"><b>Done</b></button>
                         </form>
                     </div>

@@ -33,7 +33,7 @@
             <section class="login-form">
                 <h2>Add Read-List</h2>       
                     <form action="?command=addBook" method="post">
-                        <input type="hidden" id="Read-List" name="type">
+                        <input type="hidden" value="Read-List" id="Read-List" name="add_type">
                         <div class="container">
                             <div class="input-row">
                                 <label for="title">Read-List Title:</label>

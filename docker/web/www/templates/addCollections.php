@@ -34,7 +34,7 @@
                 <h2>Add Collection</h2>
 
                 <form action="?command=addBook" method="post">
-                    <input type="hidden" id="Collection" name="type">
+                    <input type="hidden" value="Collection" id="Collection" name="add_type">
                     <div class="container">
                         <div class="input-row">
                             <label for="title">Collection Title:</label>
