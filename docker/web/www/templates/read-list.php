@@ -7,6 +7,7 @@
         <meta name="title" content="Sprint 3 - Bookshelf Read List Page">
         <title>BookShelf - read-list</title>
         <link rel="stylesheet" href="styles/main.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     </head>
     <body>
         <section class="banner">
@@ -40,13 +41,21 @@
             </div>  
             <hr>
             <table class="collect-table">
-                <tr>
-                    <td><figure><img src="books/must-reads-collect.png" alt="stagered book stack with The Color Purple by Alice Walker on top"><figcaption><h4>Currently Reading</h4></figcaption></figure></td>
-                    <td><figure><img src="books/cozy-collect.png" alt="stagered book stack with Alice's Adventures in Wonderland by Lewis Carroll on top"><figcaption><h4>Books and Blankets</h4></figcaption></figure></td>
-                    <td><figure><img src="books/random-collect.png" alt="stagered book stack with Flowers in the Attic by V.C. Andrews on top"><figcaption><h4>Random Assortment</h4></figcaption></figure></td>
-                    <td><figure><img src="books/PAP_austen.png" alt="cover of the book Pride and Prejudice by Jane Austen"><figcaption><h4>Weekend Reads</h4></figcaption></figure></td>                
-                    <td><figure><img src="books/twisty-collect.png" alt="stagered book stack with The Maid's Diary by Loreth Anne White on top"><figcaption><h4>Mystery</h4></figcaption></figure></td>
-                    <td><figure><img src="books/movie-collect.png" alt="stagered book stack  with the Twilight saga: Breaking Dawn by Stephenie Meyer on top"><figcaption><h4>Movie Adapted</h4></figcaption></figure></td>
+                <tr class="lists">
+                    <?php if (!empty($lists)): ?>
+                        <?php foreach ($lists as $l): ?>
+                            <td class="entry" data-list-id="<?= $l['id'] ?>"><figure>
+                                 <?php if (!empty($l['cover'])): ?>
+                                    <img src="<?= htmlspecialchars($l['cover']) ?>" alt="Book cover">
+                                <?php endif; ?>
+                                <figcaption>
+                                    <h4><?= htmlspecialchars($l['title']) ?></h4>
+                                </figcaption>
+                            </figure></td>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>Add your first read-list!</p>
+                    <?php endif; ?>
                 </tr>
                 <tr>
                     <th colspan="6" scope="row"><?=$total_lists?> lists</th>
@@ -96,6 +105,15 @@
             </table>
         </section>  
         <div id="search-results"></div>
+        <script>
+            $(document).ready(function() { 
+                $("tr.lists").on("click", "td.entry", function() {
+                    const id = $(this).data('list-id');
+                    window.location.href = window.location.origin + "/index.php?command=showListBooks&q=" + id;
+                    return;
+                });
+            });
+        </script>
         <script src="assets/js/search.js"></script>  
     </body>
 </html>

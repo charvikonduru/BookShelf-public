@@ -8,6 +8,7 @@
         <meta name="title" content="Sprint 3 - Bookshelf Collections Page">
         <title>BookShelf - collections</title>
         <link rel="stylesheet" href="styles/main.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     </head>
     <body>
         <section class="banner">
@@ -40,39 +41,25 @@
             </div>  
             <hr>
             <table class="collect-table">
-                <tr>
-                    <td><figure><img src="books/must-reads-collect.png" alt="stagered book stack with The Color Purple by Alice Walker on top">
-                        <figcaption>
-                            <h4>Must Reads</h4>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>5</p>
-                            </div>
-                        </figcaption></figure></td>
-                    <td><figure><img src="books/cozy-collect.png" alt="stagered book stack with Alice's Adventures in Wonderland by Lewis Carroll on top">
-                        <figcaption>
-                            <h4>Cozy Fireplace Stories</h4>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>2</p>
-                            </div>
-                        </figcaption></figure></td>
-                    <td><figure><img src="books/random-collect.png" alt="stagered book stack with Flowers in the Attic by V.C. Andrews on top">
-                        <figcaption>
-                            <h4>Random Assortment</h4>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>1</p>
-                            </div>
-                        </figcaption></figure></td>
-                    <td><figure><img src="books/PAP_austen.png" alt="cover of the book Pride and Prejudice by Jane Austen">
-                        <figcaption>
-                            <h4>Old-Timey Romance</h4>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>1</p>
-                            </div>
-                        </figcaption></figure></td>
+                <tr class="collections">
+                    <?php if (!empty($collection_covers)): ?>
+                        <?php foreach ($collection_covers as $c): ?>
+                            <td class="entry" data-collection-id="<?= $c['id'] ?>"><figure>
+                                 <?php if (!empty($c['cover'])): ?>
+                                    <img src="<?= htmlspecialchars($c['cover']) ?>" alt="Book cover">
+                                <?php endif; ?>
+                                <figcaption>
+                                    <h4><?= htmlspecialchars($c['title']) ?></h4>
+                                    <div class="like">
+                                        <button><img src="heart.png" alt="red heart"></button>
+                                        <p><?= $c['likes'] ?></p>
+                                    </div>
+                                </figcaption>
+                            </figure></td>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>Add your first collection!</p>
+                    <?php endif; ?>
                 </tr>
                 <tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>
             </table>
@@ -145,6 +132,15 @@
             <?php endif; ?>
         </div>
         <div id="search-results"></div>
+        <script>
+            $(document).ready(function() { 
+                $("tr.collections").on("click", "td.entry", function() {
+                    const id = $(this).data('collection-id');
+                    window.location.href = window.location.origin + "/index.php?command=showCollectionBooks&q=" + id;
+                    return;
+                });
+            });
+        </script>
         <script src="assets/js/search.js"></script>  
     </body>
 </html>

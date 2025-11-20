@@ -50,7 +50,7 @@
             <tr>
                 <?php if (!empty($reviews)): ?>
                     <?php foreach ($reviews as $r): ?>
-                        <th scope="col">               
+                        <th scope="col" style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; padding: 20px; gap: 20px;">               
                             <div>
                                 <h4><?= htmlspecialchars($r['title']) ?></h4>
                                 <p>By <?= htmlspecialchars($r['author']) ?></p>
@@ -74,24 +74,6 @@
                 <?php endif; ?>
             </tr>
         </table>
-
-        <!-- <div class="reviews-grid">
-            <div class="review-card">
-                <figure><img src="books/front_and_center_nadal.png" alt="Front and Center book cover"><figcaption><img class="star" src="5-stars.png" alt="5 star review"><p>“ ”</p></figcaption></figure>      
-            </div>
-
-            <div class="review-card">
-                <figure><img src="books/the_color_purple_walker.png" alt="The Color Purple book cover"><figcaption><img class="star" src="4-stars.png" alt="4 star review"><p>“A powerful story of individual and societal struggles told through unforgettable characters”</p></figcaption></figure>   
-            </div>
-
-            <div class="review-card">
-                <figure><img src="books/AIW_carroll.png" alt="Alice's Adventures in Wonderland book cover"><figcaption><img class="star" src="4-stars.png" alt="4 star review"><p>“Dreamy—you would be completely mad not to read this book!”</p></figcaption></figure>       
-            </div>
-
-            <div class="review-card">
-                <figure><img src="books/flowers_in_the_attic_andrews.png" alt="Flowers in the Attic book cover"><figcaption><img class="star" src="3-stars.png" alt="3 star review"><p>“ ”</p></figcaption></figure> 
-            </div>
-        </div> -->
     </main>
     <div id="search-results"></div>
     <script src="assets/js/search.js"></script>  

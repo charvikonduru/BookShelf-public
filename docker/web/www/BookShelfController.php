@@ -81,6 +81,9 @@ class BookShelfController {
             case "collection":
                 $this->showCollections();
                 break;
+            case "showCollectionBooks":
+                $this->showCollectionBooks();
+                break;
             case "addCollection":
                 $this->addCollection();
                 break;
@@ -92,6 +95,9 @@ class BookShelfController {
                 break;
             case "read-list":
                 $this->showReadLists();
+                break;
+            case "showListBooks":
+                $this->showListBooks();
                 break;
             case "addList":
                 $this->addList();
@@ -235,6 +241,15 @@ class BookShelfController {
     public function showCollections() {
         $user_id = $_SESSION['user_id'];
         $total_collect = $this->getTotalCollections();
+
+        $query = "SELECT DISTINCT ON (c.id) c.id, c.title, c.likes, b.cover
+                FROM bookshelf_collections c
+                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                JOIN bookshelf_books b ON cb.book_id = b.id
+                WHERE c.user_id = $1
+                ORDER BY c.id, b.id; ";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $collection_covers = pg_fetch_all($result) ?: [];
         
         // Get Currently Reading collection and its books
         $query = "SELECT b.id, b.title, b.author 
@@ -246,6 +261,21 @@ class BookShelfController {
         $reading_list = pg_fetch_all($result) ?: [];
         
         include("templates/collections.php");
+    }
+
+    public function showCollectionBooks() {
+        $user_id = $_SESSION['user_id'];
+        $c_id = trim($_GET['q'] ?? '');
+        
+        $query = "SELECT c.id, c.title as collection_title, c.likes, b.cover, b.title as book_title, b.author
+                FROM bookshelf_collections c
+                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                JOIN bookshelf_books b ON cb.book_id = b.id
+                WHERE c.user_id = $1 AND c.id = $2;";
+        $result = pg_query_params($this->db, $query, [$user_id, $c_id]);
+        $collection_books = pg_fetch_all($result) ?: [];
+        
+        include("templates/collectionBooks.php");
     }
 
     public function showProfile($message = "") {
@@ -285,8 +315,34 @@ class BookShelfController {
     }
 
     public function showReadLists($message = "") {
+        $user_id = $_SESSION['user_id'];
         $total_lists = $this->getTotalLists();
+
+        $query = "SELECT DISTINCT ON (r.id) r.id, r.title, b.cover
+                FROM bookshelf_read_lists r
+                JOIN bookshelf_read_list_books rb ON r.id = rb.list_id
+                JOIN bookshelf_books b ON rb.book_id = b.id
+                WHERE r.user_id = $1
+                ORDER BY r.id, b.id; ";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $lists = pg_fetch_all($result) ?: [];
+
         include("templates/read-list.php");
+    }
+
+    public function showListBooks() {
+        $user_id = $_SESSION['user_id'];
+        $l_id = trim($_GET['q'] ?? '');
+        
+        $query = "SELECT r.id, r.title as collection_title, b.cover, b.title as book_title, b.author
+                FROM bookshelf_read_lists r
+                JOIN bookshelf_read_list_books rb ON r.id = rb.list_id
+                JOIN bookshelf_books b ON rb.book_id = b.id
+                WHERE r.user_id = $1 AND r.id = $2;";
+        $result = pg_query_params($this->db, $query, [$user_id, $l_id]);
+        $collection_books = pg_fetch_all($result) ?: [];
+        
+        include("templates/collectionBooks.php");
     }
 
     public function showReviews($message = "") {
