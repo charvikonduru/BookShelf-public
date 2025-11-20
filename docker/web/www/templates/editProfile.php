@@ -1,3 +1,4 @@
+<!-- Sources used: https://api.jquery.com/data/ -->
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -6,6 +7,7 @@
         <meta name="title" content="Sprint 3 - Bookshelf Edit Profile List Page">
         <title>BookShelf - Edit Profile</title>
         <link rel="stylesheet" href="styles/main.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     </head>
     <body>
         <section class="banner">
@@ -29,24 +31,104 @@
                 </form>
             </div>
         </section>
-        <div class="login-box">
+        <div class="login-box" style="width: 80%;">
             <section class="login-form">
                 <h2>Edit Profile</h2>
 
                 <p style="font-size: smaller;"><?=$message?></p>
+                <div id="error"></div>
                 <form action="?command=editProfile" method="post">
                     <div class="container">
                         <div class="input-row">
-                            <label for="usr">Set new username: </label>
-                            <input type="text" id="usr" placeholder="Enter new username" name="usr" required><br>
+                            <label for="usr">Set Username: </label>
+                            <input type="text" id="usr" placeholder="Enter new username" name="usr"><br>
                         </div>
-                        
+
+                        <div class="input-row">   
+                             <p>Set Favorite Book:<p>
+                            <p style="font-size: smaller;">Click a book from <i>Recent Reads</i> to favorite it, or click a book from <i>Currently Selected</i> to remove it</p>
+
+                            <p>Currently Selected:</p>
+                            <table id="selected-results" class="recent-reads-table">
+                                <tr>
+                                    <?php if (!empty($favorited)): ?>
+                                        <?php foreach ($favorited as $book): ?>                        
+                                            <th scope="col" class="readBooks" data-book-id="<?= $book['id'] ?>">
+                                                <div>
+                                                    <?php if (!empty($book['cover'])): ?>
+                                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                                    <?php endif; ?>
+                                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                                </div>
+                                            </th>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <p>Select your favorite four reads!</p>
+                                    <?php endif; ?>
+                                </tr>
+                            </table>
+                            <hr>
+                            <p>Recent Reads: </p>  
+                            <table id="recent-reads" class="recent-reads-table">
+                                <tr>
+                                    <?php if (!empty($recent_reads)): ?>
+                                        <?php foreach ($recent_reads as $book): ?>
+                                            <th scope="col" class="readBooks" data-book-id="<?= $book['id'] ?>">               
+                                                <div>
+                                                    <?php if (!empty($book['cover'])): ?>
+                                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                                    <?php endif; ?>
+                                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                                </div>
+                                            </th>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <p>Add books to your recent reads from the profile page, then select your favorite four here!</p>
+                                    <?php endif; ?>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <input type="hidden" name="selectedBooks" id="send-select" value="">
+                        <script>
+                            hiddenSendSelect = document.getElementById('send-select');
+                            selectId = [];
+
+                            $(document).ready(function() { 
+                                $("#selected-results th.readBooks").each(function(index, element) {
+                                    selectId.push($(this).data("book-id"));
+                                    hiddenSendSelect.value = JSON.stringify(selectId);
+                                });
+                                $("#recent-reads").on("click", "th.readBooks", function() {
+                                     if($("#selected-results th").length < 4)
+                                    {
+                                        $item = $(this).remove();
+                                        $("#selected-results tr").append($item);
+                                        selectId.push($(this).data("book-id"));
+                                        hiddenSendSelect.value = JSON.stringify(selectId);
+                                    }
+                                    else
+                                    {
+                                        document.getElementById("error").innerHTML = "<p style='font-size: smaller;'>You have already selected four books to favorite</p>";
+                                    }
+                                });
+                                $("#selected-results").on("click", "th.readBooks", function() {
+                                    $item = $(this).remove();
+                                    $("#recent-reads tr").append($item);
+                                    const index = selectId.findIndex(id => id == $(this).data("book-id"));
+                                    selectId.splice(index, 1);
+                                    hiddenSendSelect.value = JSON.stringify(selectId);                                    
+                                });
+                            });
+                        </script>
                         <button class="button-login" type="submit"><b>Update</b></button>
                     </div>
                 </form>
             </section>
         </div>
         <div id="search-results"></div>
-        <script src="assets/js/search.js"></script>    
+        <script src="assets/js/search.js"></script>
     </body>
 </html>

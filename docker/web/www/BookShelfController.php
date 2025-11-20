@@ -2,11 +2,11 @@
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook() (Recent Reads still needs to be fine-tuned), worked on createUser(), created addCollection(), created addList(), created addReview(), created editProfile(), started implementing addRecentRead(), created getTotalBooksRead(), created getTotalCollections(), created getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook() (Recent Reads still needs to be fine-tuned), worked on createUser(), created addCollection(), created addList(), created addReview(), created editProfile(), created getTotalBooksRead(), created getTotalCollections(), created getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addBook() to add books to collections, debugging
 
-error_reporting(E_ALL);
-ini_set("display_errors", 1);
+// error_reporting(E_ALL);
+// ini_set("display_errors", 1);
 
 class BookShelfController {
     
@@ -90,9 +90,6 @@ class BookShelfController {
             case "editProfile":
                 $this->editProfile();
                 break;
-            case "addRecentRead":
-                $this->addRecentRead();
-                break;
             case "read-list":
                 $this->showReadLists();
                 break;
@@ -117,6 +114,9 @@ class BookShelfController {
             case "removeFromCurrentlyReading":
                 $this->removeFromCurrentlyReading();
                 break;
+            case "removeRecentReads":
+                $this->removeRecentReads();
+                break;
             default:
                 $this->showHome();
                 break;
@@ -130,11 +130,11 @@ class BookShelfController {
     public function login() {
         //verify email and password exist
         if (isset($_POST["usr"]) && isset($_POST["psw"])) {
-            $username = $_POST["usr"] ?? "";
+            $email = $_POST["usr"] ?? "";
             $password = $_POST["psw"] ?? "";
 
             // validate login data
-            $validation_results = $this->validateLoginFields($username, $password);
+            $validation_results = $this->validateLoginFields($email, $password);
 
             // show login validation to user
             if(!empty($validation_results)) {
@@ -142,8 +142,8 @@ class BookShelfController {
                 return;
             }
 
-            $query = "SELECT * FROM bookshelf_users WHERE username = $1;";
-            $result = pg_query_params($this->db, $query, [$username]);
+            $query = "SELECT * FROM bookshelf_users WHERE email = $1;";
+            $result = pg_query_params($this->db, $query, [$email]);
             $this->user = pg_fetch_assoc($result);
 
             if(!$this->user) {
@@ -155,7 +155,7 @@ class BookShelfController {
                 $this->showLogin(['password' => "Incorrect Password"]);
                 return;
             }
-            $_SESSION["username"] = $this->user["username"];
+            $_SESSION["username"] = $this->user["email"];
             $_SESSION["user_id"] = $this->user["id"];
             //need to figure out cookies still
 
@@ -249,8 +249,38 @@ class BookShelfController {
     }
 
     public function showProfile($message = "") {
-        $user = $_SESSION["username"];  
+        $user_id = $_SESSION["user_id"];
+        if (empty($_SESSION["set_username"])) {
+            $query = "SELECT username FROM bookshelf_users WHERE id = $1;";
+            $result = pg_query_params($this->db, $query, [$user_id]);
+            $found_user = pg_fetch_assoc($result);
+            if($found_user["username"] == '')
+            {
+                $user = "Edit profile to set a username";
+            }
+            else
+            {
+                $user = $found_user["username"];
+                $_SESSION["set_username"] = $found_user["username"];
+            }         
+        }
+        else {
+            $user = $_SESSION["set_username"];
+        }   
         $total_read = $this->getTotalBooksRead(); 
+        $query = "SELECT b.id, b.title, b.author, b.cover
+                FROM bookshelf_user_profile p
+                JOIN bookshelf_books b ON p.book_id = b.id
+                WHERE p.user_id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $recent_reads = pg_fetch_all($result) ?? [];
+
+        $query = "SELECT b.id, b.title, b.author, b.cover
+                FROM bookshelf_user_profile p
+                JOIN bookshelf_books b ON p.book_id = b.id
+                WHERE p.user_id = $1 AND favorited = TRUE;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $favorited = pg_fetch_all($result) ?? [];
         include("templates/profile.php");
     }
 
@@ -287,88 +317,135 @@ class BookShelfController {
         {
             $selectedBookIdsJSON = $_POST["selectedBooks"];
             $selectedBookIds = json_decode($selectedBookIdsJSON, true);
-        }
-
-        foreach($selectedBookIds as $select)
-        {
-            // First check if the book already exists
-            $query = "SELECT id FROM bookshelf_books WHERE title = $1 AND author = $2;";
-            $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
-            $book_row = pg_fetch_assoc($result);
-            
-            if (!$book_row) {
-                // Book doesn't exist, insert it
-                $query = "INSERT INTO bookshelf_books (title, author) VALUES ($1, $2) RETURNING id;";
-                $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
-                $book_row = pg_fetch_assoc($result);
-            }
-            
-            $book_id = $book_row['id'];
-            
+                
             if ($type == "Collection") {
-                $query = "SELECT * FROM bookshelf_collections WHERE user_id = $1 AND title = $2;";
-                $result = pg_query_params($this->db, $query, [$user, $type_title]);
-                if(pg_num_rows($result) == 0)
+                foreach($selectedBookIds as $select)
                 {
-                    $query = "INSERT INTO bookshelf_collections (user_id, title, likes) VALUES ($1, $2, 0);";
-                    $result = pg_query_params($this->db, $query, [$user, $type_title]);
+                    // First check if the book already exists
+                    $query = "SELECT id FROM bookshelf_books WHERE title = $1 AND author = $2;";
+                    $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
+                    $book_row = pg_fetch_assoc($result);
+                    
+                    if (!$book_row) {
+                        // Book doesn't exist, insert it
+                        $query = "INSERT INTO bookshelf_books (title, author) VALUES ($1, $2) RETURNING id;";
+                        $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
+                        $book_row = pg_fetch_assoc($result);
+                    }
+                    $book_id = $book_row['id'];
+
 
                     $query = "SELECT * FROM bookshelf_collections WHERE user_id = $1 AND title = $2;";
                     $result = pg_query_params($this->db, $query, [$user, $type_title]);
+                    if(pg_num_rows($result) == 0)
+                    {
+                        $query = "INSERT INTO bookshelf_collections (user_id, title, likes) VALUES ($1, $2, 0);";
+                        $result = pg_query_params($this->db, $query, [$user, $type_title]);
+
+                        $query = "SELECT * FROM bookshelf_collections WHERE user_id = $1 AND title = $2;";
+                        $result = pg_query_params($this->db, $query, [$user, $type_title]);
+                    }
+                    $entry = pg_fetch_assoc($result);
+                    $collection_id = $entry['id'];
+                    $query = "INSERT INTO bookshelf_collection_books (collection_id, book_id) VALUES ($1, $2);";
+                    $result = pg_query_params($this->db, $query, [$collection_id, $book_id]);
                 }
-                $entry = pg_fetch_assoc($result);
-                $collection_id = $entry['id'];
-                $query = "INSERT INTO bookshelf_collection_books (collection_id, book_id) VALUES ($1, $2);";
-                $result = pg_query_params($this->db, $query, [$collection_id, $book_id]);
                 //maybe make page to view individual collections and books in there
                 $this->showCollections();
                 return;
             }
             else if ($type == "Read-List") {
-                $query = "SELECT * FROM bookshelf_read_lists WHERE user_id = $1 AND title = $2;";
-                $result = pg_query_params($this->db, $query, [$user, $type_title]);
-                if(pg_num_rows($result) == 0)
+                foreach($selectedBookIds as $select)
                 {
-                    $query = "INSERT INTO bookshelf_read_lists (user_id, title) VALUES ($1, $2);";
-                    $result = pg_query_params($this->db, $query, [$user, $type_title]);
+                    // First check if the book already exists
+                    $query = "SELECT id FROM bookshelf_books WHERE title = $1 AND author = $2;";
+                    $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
+                    $book_row = pg_fetch_assoc($result);
+                    
+                    if (!$book_row) {
+                        // Book doesn't exist, insert it
+                        $query = "INSERT INTO bookshelf_books (title, author) VALUES ($1, $2) RETURNING id;";
+                        $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
+                        $book_row = pg_fetch_assoc($result);
+                    }
+                    $book_id = $book_row['id'];
 
                     $query = "SELECT * FROM bookshelf_read_lists WHERE user_id = $1 AND title = $2;";
                     $result = pg_query_params($this->db, $query, [$user, $type_title]);
+                    if(pg_num_rows($result) == 0)
+                    {
+                        $query = "INSERT INTO bookshelf_read_lists (user_id, title) VALUES ($1, $2);";
+                        $result = pg_query_params($this->db, $query, [$user, $type_title]);
+
+                        $query = "SELECT * FROM bookshelf_read_lists WHERE user_id = $1 AND title = $2;";
+                        $result = pg_query_params($this->db, $query, [$user, $type_title]);
+                    }
+                    $entry = pg_fetch_assoc($result);
+                    $list_id = $entry['id'];
+                    $query = "INSERT INTO bookshelf_read_list_books (list_id, book_id) VALUES ($1, $2);";
+                    $result = pg_query_params($this->db, $query, [$list_id, $book_id]);
                 }
-                $entry = pg_fetch_assoc($result);
-                $list_id = $entry['id'];
-                $query = "INSERT INTO bookshelf_read_list_books (list_id, book_id) VALUES ($1, $2);";
-                $result = pg_query_params($this->db, $query, [$list_id, $book_id]);
                 //maybe make page to view individual read lists and books in there
                 $this->showReadLists();
                 return;
             }
             else if ($type == "Review") {
-                $stars = $_SESSION["rating"] ?? 1;
-                $comment = $_SESSION["comment"] ?? "";
-                $query = "SELECT * FROM bookshelf_reviews WHERE user_id = $1 AND book_id = $2;";
-                $result = pg_query_params($this->db, $query, [$user, $book_id]);
-                if(pg_num_rows($result) == 0)
+                foreach($selectedBookIds as $select)
                 {
-                    $query = "INSERT INTO bookshelf_reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
-                    $result = pg_query_params($this->db, $query, [$user, $book_id, $stars, $comment]);
+                    // First check if the book already exists
+                    $query = "SELECT id FROM bookshelf_books WHERE title = $1 AND author = $2;";
+                    $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
+                    $book_row = pg_fetch_assoc($result);
+                    
+                    if (!$book_row) {
+                        // Book doesn't exist, insert it
+                        $query = "INSERT INTO bookshelf_books (title, author) VALUES ($1, $2) RETURNING id;";
+                        $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
+                        $book_row = pg_fetch_assoc($result);
+                    }
+                    $book_id = $book_row['id'];
+
+                    $stars = $_SESSION["rating"] ?? 1;
+                    $comment = $_SESSION["comment"] ?? "";
+                    $query = "SELECT * FROM bookshelf_reviews WHERE user_id = $1 AND book_id = $2;";
+                    $result = pg_query_params($this->db, $query, [$user, $book_id]);
+                    if(pg_num_rows($result) == 0)
+                    {
+                        $query = "INSERT INTO bookshelf_reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
+                        $result = pg_query_params($this->db, $query, [$user, $book_id, $stars, $comment]);
+                    }
                 }
                 $this->showReviews();
                 return;
-            }
+                }
             else if ($type == "Recent Reads") {
-                $query = "SELECT * FROM bookshelf_user_profile WHERE user_id = $1 AND book_id = $2;";
-                $result = pg_query_params($this->db, $query, [$user, $book_id]);
-                if(pg_num_rows($result) == 0)
+                foreach($selectedBookIds as $select)
                 {
-                    $query = "INSERT INTO bookshelf_user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
+                    // First check if the book already exists
+                    $query = "SELECT id FROM bookshelf_books WHERE title = $1 AND author = $2;";
+                    $result = pg_query_params($this->db, $query, [$select['title'], $select['author']]);
+                    $book_row = pg_fetch_assoc($result);
+                    
+                    if (!$book_row) {
+                        // Book doesn't exist, insert it
+                        $query = "INSERT INTO bookshelf_books (title, author, cover) VALUES ($1, $2, $3) RETURNING id;";
+                        $result = pg_query_params($this->db, $query, [$select['title'], $select['author'], $select['cover']]);
+                        $book_row = pg_fetch_assoc($result);
+                    }
+                    $book_id = $book_row['id'];
+
+                    $query = "SELECT * FROM bookshelf_user_profile WHERE user_id = $1 AND book_id = $2;";
                     $result = pg_query_params($this->db, $query, [$user, $book_id]);
+                    if(pg_num_rows($result) == 0)
+                    {
+                        $query = "INSERT INTO bookshelf_user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
+                        $result = pg_query_params($this->db, $query, [$user, $book_id]);
+                    }
                 }
                 $this->showProfile();
                 return;        
             }
-        }  
-        
+        } 
         include("templates/addBooks.php");
     }
 
@@ -393,10 +470,10 @@ class BookShelfController {
 
             if(!$this->user) {
                 //insert user into users table
-                $query = "INSERT INTO bookshelf_users (username, passwd, account_created) VALUES ($1, $2, NOW());";
+                $query = "INSERT INTO bookshelf_users (email, username, passwd, account_created) VALUES ($1, '', $2, NOW());";
                 $result = pg_query_params($this->db, $query, [$username, password_hash($_POST["psw"], PASSWORD_DEFAULT)]);
 
-                $query = "SELECT * FROM bookshelf_users WHERE username = $1";
+                $query = "SELECT * FROM bookshelf_users WHERE email = $1";
                 $result = pg_query_params($this->db, $query, [$username]);
                 $this->user = pg_fetch_assoc($result);
             }
@@ -467,54 +544,72 @@ class BookShelfController {
         $id = $_SESSION["user_id"];
         $user = $_SESSION["username"];
         $total_read = $this->getTotalBooksRead();
-        //add option to swap out the four books in favorite book section 
-        if(isset($_POST["usr"]) && !empty($_POST["usr"]))
-        {
-            $new_username = $_POST["usr"];
-            $query = "SELECT * FROM bookshelf_users WHERE username = $1;";
-            $result = pg_query_params($this->db, $query, [$new_username]);
-            $this->user = pg_fetch_assoc($result);
+        $query = "SELECT b.id, b.title, b.author, b.cover
+                FROM bookshelf_user_profile p
+                JOIN bookshelf_books b ON p.book_id = b.id
+                WHERE p.user_id = $1 AND favorited = FALSE;";
+        $result = pg_query_params($this->db, $query, [$id]);
+        $recent_reads = pg_fetch_all($result) ?? [];
 
-            if(!$this->user) {
-                $query = "UPDATE bookshelf_users SET username = $1 WHERE id = $2;";
-                $result = pg_query_params($this->db, $query, [$new_username, $id]);
-                $_SESSION["username"] = $new_username;
-                $user = $_SESSION["username"];
+        $query = "SELECT b.id, b.title, b.author, b.cover
+                FROM bookshelf_user_profile p
+                JOIN bookshelf_books b ON p.book_id = b.id
+                WHERE p.user_id = $1 AND favorited = TRUE;";
+        $result = pg_query_params($this->db, $query, [$id]);
+        $favorited = pg_fetch_all($result) ?? [];
+
+        if((isset($_POST["usr"]) && !empty($_POST["usr"])) || (isset($_POST["selectedBooks"]) && !empty($_POST["selectedBooks"])))
+        {
+            //add option to swap out the four books in favorite book section 
+            if(isset($_POST["usr"]) && !empty($_POST["usr"]))
+            {
+                $new_username = $_POST["usr"];
+                $query = "SELECT * FROM bookshelf_users WHERE username = $1;";
+                $result = pg_query_params($this->db, $query, [$new_username]);
+                $this->user = pg_fetch_assoc($result);
+
+                if(!$this->user) {
+                    $query = "UPDATE bookshelf_users SET username = $1 WHERE id = $2;";
+                    $result = pg_query_params($this->db, $query, [$new_username, $id]);
+                    $_SESSION["set_username"] = $new_username;
+                }
+                else
+                {   
+                    $this->editProfile("Username already taken/Account already exists");
+                    return;
+                }
+                
             }
-            else
-            {   
-                $this->editProfile("Username already taken/Account already exists");
-                return;
+            if (isset($_POST["selectedBooks"]) && !empty($_POST["selectedBooks"]))
+            {
+                $query = "SELECT b.id, b.title, b.author, b.cover
+                        FROM bookshelf_user_profile p
+                        JOIN bookshelf_books b ON p.book_id = b.id
+                        WHERE p.user_id = $1;";
+                $result = pg_query_params($this->db, $query, [$id]);
+                $reads = pg_fetch_all($result) ?? [];
+
+                $selectedBookIds = [];
+                $selectedBookIdsJSON = $_POST["selectedBooks"];
+                $selectedBookIds = json_decode($selectedBookIdsJSON, true);
+                foreach($reads as $r)
+                {
+                    if(in_array($r["id"], $selectedBookIds))
+                    {
+                        $query = "UPDATE bookshelf_user_profile SET favorited = TRUE WHERE user_id = $1 AND book_id = $2;";
+                    }
+                    else
+                    {
+                        $query = "UPDATE bookshelf_user_profile SET favorited = FALSE WHERE user_id = $1 AND book_id = $2;";
+                    }
+                    $result = pg_query_params($this->db, $query, [$id, $r["id"]]);
+                }
             }
-            
-            include("templates/profile.php");
+            $this->showProfile();
             return;
         }
        
         include("templates/editProfile.php");
-    }
-
-    public function addRecentRead()
-    {
-        $id = $_SESSION["user_id"];
-        $user = $_SESSION["username"];
-        $total_read = $this->getTotalBooksRead();
-
-        //add search functionality for book similar to search bar
-        //change to something to indicate a book id was entered
-        if(isset($_POST["usr"]) && !empty($_POST["usr"]))
-        {
-            $query = "INSERT INTO user_profile (user_id, book_id, when_read, favorited) VALUES ($1, $2, NOW(), FALSE);";
-            //get book id
-            //$result = pg_query_params($this->db, $query, [$id, $]);
-
-            include("templates/profile.php");
-            return;
-        }
-       
-        //temporariily just show user profile until we are able to get book search functionality, then will link to a book adding page which can hopefully be reused when adding books to collections, reviews, and read-lists
-        include("templates/profile.php");
-        //include("templates/addBook.php");
     }
 
 
@@ -664,6 +759,17 @@ class BookShelfController {
         }
 
         header("Location: ?command=collection");
+    }
+
+    public function removeRecentReads() {
+        if (isset($_POST['book_id']) && !empty($_POST['book_id'])) {
+            $user_id = $_SESSION['user_id'];
+            $book_id = $_POST['book_id'];
+            $query = "DELETE FROM bookshelf_user_profile WHERE user_id = $1 AND book_id = $2;";
+            $result = pg_query_params($this->db, $query, [$user_id, $book_id]);
+        }
+
+        $this->showProfile();
     }
 
 }

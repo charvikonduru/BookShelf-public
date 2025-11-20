@@ -48,7 +48,7 @@ Authors: Cathy Joseph (added script to show user the appropriate error message f
                 <form action="" method="post">
                     <div class="container">
                         <div class="input-row">
-                            <label for="usr">Username:</label>
+                            <label for="usr">Email:</label>
                             <input type="text" id="usr" placeholder="Enter your Username" name="usr" required><br>
 
                             <?php if(isset($errors['username'])): ?>

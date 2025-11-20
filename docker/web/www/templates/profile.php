@@ -10,6 +10,11 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         <meta name="title" content="Sprint 3 - Bookshelf Profile Page">
         <title>BookShelf - profile</title>
         <link rel="stylesheet" href="styles/main.css">
+        <style>
+            .remove {
+                background: transparent;
+            }    
+        </style>
     </head>
     <body>
         <section class="banner">
@@ -52,31 +57,56 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
             <hr>
             <table class="recent-reads-table">
                 <tr>
-                    <th scope="col"><img src="books/front_and_center_nadal.png" alt="cover of the book Front and Center by Olivia Nadal"></th>
-                    <th scope="col"><img src="books/PAP_austen.png" alt="cover of the book Pride and Prejudice by Jane Austen"></th>
-                    <th scope="col"><img src="books/TOMATS_hemingway.png" alt="cover of the book The Old Man and The Sea by Hemingway"></th>
-                    <th scope="col"><img src="books/the_color_purple_walker.png" alt="cover of the book The Color Purple by Alice Walker"></th>
+                    <?php if (!empty($favorited)): ?>
+                        <?php foreach ($favorited as $book): ?>                        
+                            <th scope="col">
+                                <div>
+                                    <?php if (!empty($book['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                    <?php endif; ?>
+                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                </div>
+                            </th>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>Add books to your recent reads, then edit your profile to select your favorite four</p>
+                    <?php endif; ?>
                 </tr>
             </table>
         </section> 
         <section class="col-7">
             <div class="recent-reads">
                 <h3>Recent Reads</h3>
-                <form action="?command=addRecentRead" method="post">
+                <form action="?command=addBook" method="post">
+                    <input type="hidden" value="Recent Reads" id="Recent Reads" name="add_type">
+                    <input type="hidden" value="Recent Reads" id="Recent Reads" name="title">
                     <button type="submit">add book</button>
                 </form>
             </div>
             <hr>
             <table class="recent-reads-table">
                 <tr>
-                    <th scope="col"><img src="books/front_and_center_nadal.png" alt="cover of the book Front and Center by Olivia Nadal"></th>
-                    <th scope="col"><img src="books/tuck_everlasting_babbitt.png" alt="cover of the book Tuck Everlasting by Natalie Babbitt"></th>
-                    <th scope="col"><img src="books/fahrenheit_451_bradbury.png" alt="cover of the book Fahrenheit 451 by Ray Bradbury"></th>
-                    <th scope="col"><img src="books/TOMATS_hemingway.png" alt="cover of the book The Old Man and The Sea by Hemingway"></th>
-                    <th scope="col"><img src="books/AIW_carroll.png" alt="cover of the book Alice's Adventures in Wonderland by Lewis Carroll"></th>
-                    <th scope="col"><img src="books/PAP_austen.png" alt="cover of the book Pride and Prejudice by Jane Austen"></th>
-                    <th scope="col"><img src="books/the_color_purple_walker.png" alt="cover of the book The Color Purple by Alice Walker"></th>
-                    <th scope="col"><img src="books/flowers_in_the_attic_andrews.png" alt="cover of the book Flowers in the Attic by V.C. Andrews"></th>
+                    <?php if (!empty($recent_reads)): ?>
+                        <?php foreach ($recent_reads as $book): ?>                        
+                            <th scope="col">
+                                <div>
+                                    <?php if (!empty($book['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                    <?php endif; ?>
+                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                
+                                    <form action="?command=removeRecentReads" method="post">
+                                        <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
+                                        <button id="remove" type="submit">x</button>
+                                    </form>
+                                </div>
+                            </th>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>Start adding books that you have read!</p>
+                    <?php endif; ?>
                 </tr>
             </table>
         </section> 

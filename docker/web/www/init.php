@@ -3,8 +3,8 @@
     // Charvi Konduru - wmd5vb, added implementation to add and delete books from database for users based on their collections
 
     // DEBUGGING ONLY! Show all errors.
-    // error_reporting(E_ALL);
-    // ini_set("display_errors", 1);
+    error_reporting(E_ALL);
+    ini_set("display_errors", 1);
 
     //connect to the db
     include("db_connect.php");
@@ -19,11 +19,11 @@
     //will add followers and following table once other user profile views become available
 
     //users table with account information (uername, password, account creation timestamp) - referenced by collections, read_lists, reviews, user_profiles
-    $query = "CREATE TABLE bookshelf_users (id SERIAL PRIMARY KEY, username VARCHAR(30) UNIQUE NOT NULL, passwd VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
+    $query = "CREATE TABLE bookshelf_users (id SERIAL PRIMARY KEY, email VARCHAR(30) UNIQUE NOT NULL, username VARCHAR(30) UNIQUE NOT NULL, passwd VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
     $result = pg_query($db, $query);
 
     //books table with basic book information - referenced by collection_books, read_list_books, reviews, user_profiles
-    $query = "CREATE TABLE bookshelf_books (id SERIAL PRIMARY KEY, title VARCHAR(100) NOT NULL, author VARCHAR(100) NOT NULL, description TEXT, genre VARCHAR(75), average_rating NUMERIC(3,2) CHECK (average_rating BETWEEN 0.00 AND 5.00) NOT NULL DEFAULT 0.00);";
+    $query = "CREATE TABLE bookshelf_books (id SERIAL PRIMARY KEY, title VARCHAR(100) NOT NULL, author VARCHAR(100) NOT NULL, description TEXT, cover CHARACTER varying(100), genre VARCHAR(75), average_rating NUMERIC(3,2) CHECK (average_rating BETWEEN 0.00 AND 5.00) NOT NULL DEFAULT 0.00);";
     $result = pg_query($db, $query);
 
     //public book collections - references users, referenced by collection_books

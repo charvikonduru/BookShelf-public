@@ -22,11 +22,15 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             resultsDiv.innerHTML = '';
             if (!data.logged_in) {
-                window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=login";
+                //for server
+                //window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=login";
+                window.location.href = window.location.origin + "index.php?command=login";
                 return;
             }
             else {
-                window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=searchInfo";
+                //for server
+                //window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=searchInfo";
+                window.location.href = window.location.origin + "index.php?command=searchInfo";
             }
         })
         .catch(err => {

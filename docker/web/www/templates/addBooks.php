@@ -137,7 +137,7 @@
                                                 div.addEventListener('click', () => {
                                                     const selected = div.cloneNode(true);
                                                     selectedDiv.append(selected);
-                                                    selectId.push({title: book.title, author: book.author});
+                                                    selectId.push({title: book.title, author: book.author, cover: book.cover});
                                                     div.classList.toggle('selected');
                                                     hiddenSendSelect.value = JSON.stringify(selectId);
 
