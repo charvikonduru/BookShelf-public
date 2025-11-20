@@ -120,8 +120,11 @@ class BookShelfController {
             case "removeFromCurrentlyReading":
                 $this->removeFromCurrentlyReading();
                 break;
-            case "removeRecentReads":
-                $this->removeRecentReads();
+            case "removeRead":
+                $this->removeRead();
+                break;
+            case "deleteData":
+                $this->deleteData();
                 break;
             default:
                 $this->showHome();
@@ -266,8 +269,9 @@ class BookShelfController {
     public function showCollectionBooks() {
         $user_id = $_SESSION['user_id'];
         $c_id = trim($_GET['q'] ?? '');
+        $type = "Collection";
         
-        $query = "SELECT c.id, c.title as collection_title, c.likes, b.cover, b.title as book_title, b.author
+        $query = "SELECT c.id, c.title as collection_title, c.likes, b.id as book_id, b.cover, b.title as book_title, b.author
                 FROM bookshelf_collections c
                 JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
                 JOIN bookshelf_books b ON cb.book_id = b.id
@@ -333,8 +337,9 @@ class BookShelfController {
     public function showListBooks() {
         $user_id = $_SESSION['user_id'];
         $l_id = trim($_GET['q'] ?? '');
+        $type = "Read-List";
         
-        $query = "SELECT r.id, r.title as collection_title, b.cover, b.title as book_title, b.author
+        $query = "SELECT r.id, r.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
                 FROM bookshelf_read_lists r
                 JOIN bookshelf_read_list_books rb ON r.id = rb.list_id
                 JOIN bookshelf_books b ON rb.book_id = b.id
@@ -347,7 +352,7 @@ class BookShelfController {
 
     public function showReviews($message = "") {
         $user_id = $_SESSION["user_id"];
-         $query = "SELECT b.id, b.title, b.author, b.cover, r.review_title, r.stars, r.comment
+         $query = "SELECT b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
                 FROM bookshelf_reviews r
                 JOIN bookshelf_books b ON r.book_id = b.id
                 WHERE r.user_id = $1;";
@@ -416,10 +421,15 @@ class BookShelfController {
                     }
                     $entry = pg_fetch_assoc($result);
                     $collection_id = $entry['id'];
-                    $query = "INSERT INTO bookshelf_collection_books (collection_id, book_id) VALUES ($1, $2);";
+
+                    $query = "SELECT * FROM bookshelf_collection_books WHERE collection_id = $1 AND book_id= $2;";
                     $result = pg_query_params($this->db, $query, [$collection_id, $book_id]);
+                    if(pg_num_rows($result) == 0)
+                    {
+                        $query = "INSERT INTO bookshelf_collection_books (collection_id, book_id) VALUES ($1, $2);";
+                        $result = pg_query_params($this->db, $query, [$collection_id, $book_id]);
+                    }
                 }
-                //maybe make page to view individual collections and books in there
                 $this->showCollections();
                 return;
             }
@@ -451,10 +461,15 @@ class BookShelfController {
                     }
                     $entry = pg_fetch_assoc($result);
                     $list_id = $entry['id'];
-                    $query = "INSERT INTO bookshelf_read_list_books (list_id, book_id) VALUES ($1, $2);";
+
+                    $query = "SELECT * FROM bookshelf_read_list_books WHERE list_id = $1 AND book_id = $2;";
                     $result = pg_query_params($this->db, $query, [$list_id, $book_id]);
+                    if(pg_num_rows($result) == 0)
+                    {
+                        $query = "INSERT INTO bookshelf_read_list_books (list_id, book_id) VALUES ($1, $2);";
+                        $result = pg_query_params($this->db, $query, [$list_id, $book_id]);
+                    }
                 }
-                //maybe make page to view individual read lists and books in there
                 $this->showReadLists();
                 return;
             }
@@ -825,15 +840,62 @@ class BookShelfController {
         header("Location: ?command=collection");
     }
 
-    public function removeRecentReads() {
-        if (isset($_POST['book_id']) && !empty($_POST['book_id'])) {
-            $user_id = $_SESSION['user_id'];
+    public function removeRead() {
+        $user = $_SESSION['user_id'];
+        if(isset($_POST['type']) && isset($_POST['book_id']) && !empty($_POST['book_id']))
+        {
+            $type = $_POST['type'];
             $book_id = $_POST['book_id'];
-            $query = "DELETE FROM bookshelf_user_profile WHERE user_id = $1 AND book_id = $2;";
-            $result = pg_query_params($this->db, $query, [$user_id, $book_id]);
+            if ($type == "Collection" && isset($_POST['list_id'])) {
+                $id = $_POST['list_id'];
+                $query = "DELETE FROM bookshelf_collection_books WHERE collection_id = $1 AND book_id = $2;";
+                $result = pg_query_params($this->db, $query, [$id, $book_id]);
+                header("".join(["Location: ?command=showCollectionBooks&q=", $id]));
+                return;
+            }
+            else if ($type == "Read-List" && isset($_POST['list_id'])) {
+                $id = $_POST['list_id'];
+                $query = "DELETE FROM bookshelf_read_list_books WHERE list_id = $1 AND book_id = $2;";
+                $result = pg_query_params($this->db, $query, [$id, $book_id]);
+                header("".join(["Location: ?command=showCollectionBooks&q=", $id]));
+                return;
+            }
+            else if ($type == "Recent Reads")
+            {
+                $query = "DELETE FROM bookshelf_user_profile WHERE user_id = $1 AND book_id = $2;";
+                $result = pg_query_params($this->db, $query, [$user, $book_id]);
+                $this->showProfile();
+                return;
+            }
         }
+    }
 
-        $this->showProfile();
+    public function deleteData() {
+        $user = $_SESSION['user_id'];
+        if(isset($_POST['add_type']) && isset($_POST['c_id']))
+        {
+            $type = $_POST['add_type'];
+            $c_id = $_POST['c_id'];
+            if ($type == "Collection") {
+                $query = "DELETE FROM bookshelf_collections WHERE id = $1;";
+                $result = pg_query_params($this->db, $query, [$c_id]);
+                $this->showCollections();
+                return;
+            }
+            else if ($type == "Read-List") {
+                $query = "DELETE FROM bookshelf_read_lists WHERE id = $1;";
+                $result = pg_query_params($this->db, $query, [$c_id]);
+                $this->showReadLists();
+                return;
+            }
+            else if ($type == "Review")
+            {
+                $query = "DELETE FROM bookshelf_reviews WHERE id = $1;";
+                $result = pg_query_params($this->db, $query, [$c_id]);
+                $this->showReviews();
+                return;
+            }
+        }
     }
 
 }

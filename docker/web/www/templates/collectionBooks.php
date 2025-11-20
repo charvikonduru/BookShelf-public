@@ -33,10 +33,15 @@
 
     <main>
         <div class="reviews-header">
-            <h3><?= htmlspecialchars($collection_books[0]['collection_title'])?></h3>
+            <h3><?=$type?>: <?= htmlspecialchars($collection_books[0]['collection_title'])?></h3>
             <?php if(!empty($collection_books['likes'])): ?>
                 <p><?= htmlspecialchars($collection_books[0]['likes'])?> Likes</p>
             <?php endif; ?>
+            <form action="?command=addBook" method="post">
+                <input type="hidden" value="<?=$type?>" name="add_type">
+                <input type="hidden" value="<?= htmlspecialchars($collection_books[0]['collection_title'])?>" name="title">
+                <button type="submit">add more books</button>
+            </form>
         </div>
         <hr>
 
@@ -51,15 +56,27 @@
                                 <?php endif; ?>
                                 <h4><?= htmlspecialchars($b['book_title']) ?></h4>
                                 <p>By <?= htmlspecialchars($b['author']) ?></p>
+                                <form action="?command=removeRead" method="post">
+                                    <input type="hidden" name="type" value="<?=$type?>">
+                                    <input type="hidden" name="list_id" value="<?=$b['id']?>">
+                                    <input type="hidden" name="book_id" value="<?= $b['book_id'] ?>">
+                                    <button id="remove" type="submit">x</button>
+                                </form>
                             </div>
                         </th>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <!-- add option to add and remove books from collection here, similar to editprofile favorite book selection -->
+                    <!-- add option to add collection here, similar to editprofile favorite book selection -->
                     <p>Add a book to your collection</p>
                 <?php endif; ?>
             </tr>
         </table>
+        <hr>
+        <form action="?command=deleteData" method="post">
+            <input type="hidden" value="<?=$type?>" name="add_type">
+            <input type="hidden" value="<?= $collection_books[0]['id']?>" name="c_id">
+            <button style="background-color: red;" type="submit">delete entire <?=$type?></button>
+        </form>
     </main>
     <div id="search-results"></div>
     <script src="assets/js/search.js"></script>  

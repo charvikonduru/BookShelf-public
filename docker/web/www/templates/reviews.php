@@ -50,8 +50,11 @@
             <tr>
                 <?php if (!empty($reviews)): ?>
                     <?php foreach ($reviews as $r): ?>
-                        <th scope="col" style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; padding: 20px; gap: 20px;">               
+                        <th scope="col">               
                             <div>
+                                <?php if (!empty($r['cover'])): ?>
+                                    <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
+                                <?php endif; ?>
                                 <h4><?= htmlspecialchars($r['title']) ?></h4>
                                 <p>By <?= htmlspecialchars($r['author']) ?></p>
                                 <h4><?= htmlspecialchars($r['review_title']) ?></h4>
@@ -63,9 +66,11 @@
                                     <?php endif; ?>
                                 <?php endfor; ?>
                                 <p><?= htmlspecialchars($r['comment']) ?></p>
-                                <?php if (!empty($r['cover'])): ?>
-                                    <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
-                                <?php endif; ?>
+                                <form action="?command=deleteData" method="post">
+                                    <input type="hidden" value="Review" name="add_type">
+                                    <input type="hidden" value="<?= $r['review_id']?>" name="c_id">
+                                    <button style="background-color: red;" type="submit">delete review</button>
+                                </form>
                             </div>
                         </th>
                     <?php endforeach; ?>

@@ -46,11 +46,14 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                     <button type="submit">edit profile</button>
                 </form> 
             </div>
-            <div class="stats">
-                <h3>5 followers</h3>
-                <h3>7 following</h3>
-                <h3><?=$total_read?> books read</h3>
-            </div>    
+            <div>
+                <div class="stats">
+                    <h3>5 followers</h3>
+                    <h3>7 following</h3>
+                    <h3><?=$total_read?> books read</h3>
+                </div>
+                <p style="font-weight: bold; color: blue;">Click to Find Friends!</p>
+            </div>
         </section>   
         <section class="col-4">
             <h3>Favorite Books</h3>
@@ -97,7 +100,8 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                                     <h4><?= htmlspecialchars($book['title']) ?></h4>
                                     <p>By <?= htmlspecialchars($book['author']) ?></p>
                                 
-                                    <form action="?command=removeRecentReads" method="post">
+                                    <form action="?command=removeRead" method="post">
+                                        <input type="hidden" name="type" value="Recent Reads">
                                         <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
                                         <button id="remove" type="submit">x</button>
                                     </form>
