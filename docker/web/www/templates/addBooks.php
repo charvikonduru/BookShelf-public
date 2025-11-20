@@ -70,8 +70,9 @@
                     <div class="container">
                         <h3>Title: <?=$type_title?></h3>
 
-                        <input type="hidden" value=<?=$type?> name="type">
+                        <input type="hidden" value=<?=$type?> id="type" name="type">
                         <input type="hidden" value=<?=$type_title?> name="type_title">
+                        <div id="error"></div>
                                       
                         <div class="input-row">  
                             <form id="add-book-search-form" onsubmit="return false;" style="display: flex; align-items: center;">      
@@ -103,6 +104,7 @@
                                 const resultsDiv = document.getElementById('add-search-results');
                                 const selectedDiv = document.getElementById('selected-results');
                                 const hiddenSendSelect = document.getElementById('send-select');
+                                const formType = document.getElementById("type");
 
                                 if (!searchForm || !searchInput || !resultsDiv || !selectedDiv || !hiddenSendSelect) return;
                                 
@@ -135,12 +137,19 @@
                                                 `;
                                                 
                                                 div.addEventListener('click', () => {
-                                                    const selected = div.cloneNode(true);
-                                                    selectedDiv.append(selected);
-                                                    selectId.push({title: book.title, author: book.author, cover: book.cover});
-                                                    div.classList.toggle('selected');
-                                                    hiddenSendSelect.value = JSON.stringify(selectId);
-
+                                                    if(formType.value == "Review" && selectId.length >= 1)
+                                                    {    
+                                                        document.getElementById("error").innerHTML = "<p style='font-size: smaller;'>You can only select 1 book at a time to review</p>";
+                                                    }
+                                                    else
+                                                    {
+                                                        selected = div.cloneNode(true);
+                                                        selectedDiv.append(selected);
+                                                        selectId.push({title: book.title, author: book.author, cover: book.cover});
+                                                        div.classList.toggle('selected');
+                                                        hiddenSendSelect.value = JSON.stringify(selectId);
+                                                    }
+                                                    
                                                     selected.addEventListener('click', () => {
                                                         selected.remove();
                                                         const index = selectId.findIndex(added => added.title === book.title && added.author === book.author);

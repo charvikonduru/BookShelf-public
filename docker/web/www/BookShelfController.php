@@ -290,6 +290,13 @@ class BookShelfController {
     }
 
     public function showReviews($message = "") {
+        $user_id = $_SESSION["user_id"];
+         $query = "SELECT b.id, b.title, b.author, b.cover, r.review_title, r.stars, r.comment
+                FROM bookshelf_reviews r
+                JOIN bookshelf_books b ON r.book_id = b.id
+                WHERE r.user_id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $reviews = pg_fetch_all($result) ?? [];
         include("templates/reviews.php");
     }
 
@@ -310,6 +317,12 @@ class BookShelfController {
         else{
             $type = $_SESSION["type"];
             $type_title =  $_SESSION["type_title"];
+        }
+
+        if(isset($_POST["rating"]) && isset($_POST["comment"]))
+        {
+            $_SESSION["rating"] = $_POST["rating"];
+            $_SESSION["comment"] = $_POST["comment"];
         }
 
         $selectedBookIds = [];
@@ -411,8 +424,8 @@ class BookShelfController {
                     $result = pg_query_params($this->db, $query, [$user, $book_id]);
                     if(pg_num_rows($result) == 0)
                     {
-                        $query = "INSERT INTO bookshelf_reviews (user_id, book_id, stars, comment) VALUES ($1, $2, $3, $4);";
-                        $result = pg_query_params($this->db, $query, [$user, $book_id, $stars, $comment]);
+                        $query = "INSERT INTO bookshelf_reviews (user_id, book_id, review_title, stars, comment) VALUES ($1, $2, $3, $4, $5);";
+                        $result = pg_query_params($this->db, $query, [$user, $book_id, $type_title, $stars, $comment]);
                     }
                 }
                 $this->showReviews();
@@ -529,10 +542,6 @@ class BookShelfController {
         $user = $_SESSION["user_id"];
         if(isset($_POST["rating"]) && !empty($_POST["rating"]))
         {
-            $rating = $_POST["rating"];
-            $comment = $_POST["comment"];
-            $_SESSION["rating"] = $rating;
-            $_SESSION["comment"] = $comment;
             include("templates/addBooks.php");
             return;
         }
@@ -560,7 +569,6 @@ class BookShelfController {
 
         if((isset($_POST["usr"]) && !empty($_POST["usr"])) || (isset($_POST["selectedBooks"]) && !empty($_POST["selectedBooks"])))
         {
-            //add option to swap out the four books in favorite book section 
             if(isset($_POST["usr"]) && !empty($_POST["usr"]))
             {
                 $new_username = $_POST["usr"];

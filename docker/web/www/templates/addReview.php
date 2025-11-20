@@ -67,17 +67,16 @@ Sources used: https://stackoverflow.com/questions/18813299/changing-image-on-hov
                             <label for="star1"><img src="unselected-single-star.png" alt="star 1"></label>
                         </div>
                         
-                        <div class="input-row">
-                            <label for="book">Comment: </label>
-                            <input type="text" id="comment" placeholder="Add Comment"  name="comment"><br>
-                        </div>
-                        
                         <input type="hidden" value="Review" id="Review" name="add_type">
                         <div class="container">
                             <div class="input-row">
                                 <label for="title">Review Title:</label>
                                 <input type="text" id="title" placeholder="Enter a title for your Review" name="title" required><br>
+                                
+                                <label for="book">Comment: </label>
+                                <input type="text" id="comment" placeholder="Add Comment"  name="comment"><br>
                             </div>
+                            <p style='font-size: smaller;'>Select the reviewed book after you submit</p>
                             <button class="button-login" type="submit" style="background-color: #f0cd40;"><b>Submit</b></button>
                         </div>     
                     </div>

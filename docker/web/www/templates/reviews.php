@@ -7,6 +7,12 @@
     <meta name="title" content="Sprint 3 - Bookshelf Reviews Page">
     <title>BookShelf - reviews</title>
     <link rel="stylesheet" href="styles/main.css">
+    <style>
+        .star {
+            width: 50px;
+            height: auto;
+        }
+    </style>
 </head>
 <body>
     <section class="banner">
@@ -40,7 +46,36 @@
         </div>
         <hr>
 
-        <div class="reviews-grid">
+        <table class="recent-reads-table">
+            <tr>
+                <?php if (!empty($reviews)): ?>
+                    <?php foreach ($reviews as $r): ?>
+                        <th scope="col">               
+                            <div>
+                                <h4><?= htmlspecialchars($r['title']) ?></h4>
+                                <p>By <?= htmlspecialchars($r['author']) ?></p>
+                                <h4><?= htmlspecialchars($r['review_title']) ?></h4>
+                                <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
+                                    <?php if($total_stars <= $r['stars'] ): ?>
+                                        <img class="star" src="selected-single-star.png" alt="selected star">
+                                    <?php else: ?>
+                                        <img class="star" src="unselected-single-star.png" alt="unselected star">
+                                    <?php endif; ?>
+                                <?php endfor; ?>
+                                <p><?= htmlspecialchars($r['comment']) ?></p>
+                                <?php if (!empty($r['cover'])): ?>
+                                    <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
+                                <?php endif; ?>
+                            </div>
+                        </th>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p>Add your first review!</p>
+                <?php endif; ?>
+            </tr>
+        </table>
+
+        <!-- <div class="reviews-grid">
             <div class="review-card">
                 <figure><img src="books/front_and_center_nadal.png" alt="Front and Center book cover"><figcaption><img class="star" src="5-stars.png" alt="5 star review"><p>“ ”</p></figcaption></figure>      
             </div>
@@ -56,7 +91,7 @@
             <div class="review-card">
                 <figure><img src="books/flowers_in_the_attic_andrews.png" alt="Flowers in the Attic book cover"><figcaption><img class="star" src="3-stars.png" alt="3 star review"><p>“ ”</p></figcaption></figure> 
             </div>
-        </div>
+        </div> -->
     </main>
     <div id="search-results"></div>
     <script src="assets/js/search.js"></script>  
