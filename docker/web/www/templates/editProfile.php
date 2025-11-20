@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Simone Steverson - vzg5rc">
-        <meta name="title" content="Sprint 3 - Bookshelf Edit Profile List Page">
+        <meta name="author" content="Simone Steverson - vzg5rc, created page and added all functionality">
+        <meta name="title" content="Bookshelf Edit Profile List Page">
         <title>BookShelf - Edit Profile</title>
         <link rel="stylesheet" href="styles/main.css">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

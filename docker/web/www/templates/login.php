@@ -8,7 +8,7 @@ Authors: Cathy Joseph (added script to show user the appropriate error message f
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc (added button functionality and error message location/display)">
-        <meta name="title" content="Sprint 3 - Bookshelf Login Page">
+        <meta name="title" content="Bookshelf Login Page">
         <title>BookShelf - Login</title>
         <link rel="stylesheet" href="styles/main.css">
     </head>

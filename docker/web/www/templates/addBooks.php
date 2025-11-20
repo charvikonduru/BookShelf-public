@@ -6,9 +6,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Simone Steverson - vzg5rc, add html and style, added script to get book results, be able to select and deselect books, ">
-        <meta name="author" content="Charvi Konduru - wmd5vb, added functionality to add searched books to collections">
-        <meta name="title" content="Sprint 3 - Bookshelf Add Book Page">
+        <meta name="author" content="Simone Steverson - vzg5rc, added html and style, added script to get book results and be able to select and deselect books, added conditioning so only 1 book can be selected per review ">
+        <meta name="author" content="Charvi Konduru - wmd5vb, wrote part of code to parse data of searched books">
+        <meta name="title" content="Bookshelf Add Book Page">
         <title>BookShelf - Add Book</title>
         <link rel="stylesheet" href="styles/main.css">
         <style>

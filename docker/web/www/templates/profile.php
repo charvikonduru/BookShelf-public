@@ -6,8 +6,8 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Simone Steverson - vzg5rc">
-        <meta name="title" content="Sprint 3 - Bookshelf Profile Page">
+        <meta name="author" content="Simone Steverson - vzg5rc, created page and added all functionality">
+        <meta name="title" content="Bookshelf Profile Page">
         <title>BookShelf - profile</title>
         <link rel="stylesheet" href="styles/main.css">
         <style>

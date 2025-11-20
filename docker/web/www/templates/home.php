@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Simone Steverson - vzg5rc">
-        <meta name="title" content="Sprint 3 - Bookshelf Home Page">
+        <meta name="title" content="Bookshelf Home Page">
         <title>BookShelf - home</title>
         <link rel="stylesheet" href="styles/main.css">
     </head>
