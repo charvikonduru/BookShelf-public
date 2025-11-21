@@ -15,7 +15,7 @@
     }
 
     //drops the tables if they already exist
-    $query = "DROP TABLE IF EXISTS bookshelf_user_profile; DROP TABLE IF EXISTS bookshelf_reviews; DROP TABLE IF EXISTS bookshelf_read_list_books; DROP TABLE IF EXISTS bookshelf_read_lists; DROP TABLE IF EXISTS bookshelf_collection_books; DROP TABLE IF EXISTS bookshelf_collections; DROP TABLE IF EXISTS bookshelf_books; DROP TABLE IF EXISTS bookshelf_users;";
+    $query = "DROP TABLE IF EXISTS bookshelf_followers_list; DROP TABLE IF EXISTS bookshelf_users_followers; DROP TABLE IF EXISTS bookshelf_following_list; DROP TABLE IF EXISTS bookshelf_users_following; DROP TABLE IF EXISTS bookshelf_user_profile; DROP TABLE IF EXISTS bookshelf_reviews; DROP TABLE IF EXISTS bookshelf_read_list_books; DROP TABLE IF EXISTS bookshelf_read_lists; DROP TABLE IF EXISTS bookshelf_collection_books; DROP TABLE IF EXISTS bookshelf_collections; DROP TABLE IF EXISTS bookshelf_books; DROP TABLE IF EXISTS bookshelf_users;";
     $result = pg_query($db, $query);
 
     echo "Tables Successfully Dropped";

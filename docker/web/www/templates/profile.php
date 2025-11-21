@@ -48,11 +48,13 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
             </div>
             <div>
                 <div class="stats">
-                    <h3>5 followers</h3>
-                    <h3>7 following</h3>
+                    <h3><?=$total_followers?> followers</h3>
+                    <h3><?=$total_following?> following</h3>
                     <h3><?=$total_read?> books read</h3>
                 </div>
-                <p style="font-weight: bold; color: blue;">Click to Find Friends!</p>
+                <form action="?command=findFriends" method="post">
+                    <input type="submit" value="Click to Find Friends!" style="border: none; background: transparent; font-weight: bold; color: blue;">
+                </form>
             </div>
         </section>   
         <section class="col-4">
