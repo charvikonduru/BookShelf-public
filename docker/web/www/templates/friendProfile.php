@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="author" content="Simone Steverson - vzg5rc, created page and added all functionality">
+        <meta name="title" content="Bookshelf Other Profile Page">
+        <title>BookShelf - profile</title>
+        <link rel="stylesheet" href="styles/main.css">
+        <style>
+            .remove {
+                background: transparent;
+            }    
+        </style>
+    </head>
+    <body>
+        <section class="banner">
+            <div class="logo">
+                <img src="bookshelf_logo.png" alt="a bookshelf with two shelves. books on the top shelf and the bottom shelf divided into two sections: one with a vase and one with more books">
+                <h1>BookShelf</h1>
+            </div>
+            <nav>
+                <h2><a href="?command=home">home</a></h2>
+                <h2><a href="?command=collection">collections</a></h2>
+                <h2><a href="?command=read-list">read-list</a></h2>
+                <h2><a href="?command=review">reviews</a></h2>
+                <h2><a href="?command=profile">profile</a></h2>
+                <h2><a href="?command=login">login</a></h2>
+                <h2><a href="?command=logout">logout</a></h2>
+            </nav>
+            <div class="search-box">
+                <form id="book-search-form" style="display: flex; align-items: center;">
+                    <button type="submit"><img src="search_icon.png" alt="magnifying glass search icon"></button>
+                    <input type="text" id="search-input" placeholder="search" required>
+                </form>
+            </div>
+        </section>
+        <section class="user-info">
+            <div class="pfp">
+                <img src="default_profile_pic.png" alt="default profile picture icon">
+                <h3><?=$friend_username?></h3>
+                <?php if (in_array($f_id, $already_following_ids)): ?>
+                    <form action="?command=unfollowFriend" method="post">
+                        <input type="hidden" name="friend_id" value="<?=$f_id?>">
+                        <input type="hidden" name="page" value="friendProfile">
+                        <button style="background: transparent; display: inline; color: blue; margin-left: 10px; border-radius: 10px;" id="unfollow" type="submit">following</button>
+                    </form>
+                <?php else: ?>
+                    <form action="?command=followFriend" method="post">
+                        <input type="hidden" name="friend_id" value="<?=$f_id?>">
+                        <input type="hidden" name="page" value="friendProfile">
+                        <button style="margin-left: 10px; border-radius: 10px;" id="follow" type="submit">follow</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+            <div>
+                <div class="stats">
+                    <h3><?=$total_followers?> followers</h3>
+                    <h3><?=$total_following?> following</h3>
+                    <h3><?=$total_read?> books read</h3>
+                </div>
+            </div>
+        </section>   
+        <section class="col-4">
+            <h3>Favorite Books</h3>
+            <hr>
+            <table class="recent-reads-table">
+                <tr>
+                    <?php if (!empty($favorited)): ?>
+                        <?php foreach ($favorited as $book): ?>                        
+                            <th scope="col">
+                                <div>
+                                    <?php if (!empty($book['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                    <?php endif; ?>
+                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                </div>
+                            </th>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tr>
+            </table>
+        </section> 
+        <section class="col-7">
+            <div class="recent-reads">
+                <h3>Recent Reads</h3>
+            </div>
+            <hr>
+            <table class="recent-reads-table">
+                <tr>
+                    <?php if (!empty($recent_reads)): ?>
+                        <?php foreach ($recent_reads as $book): ?>                        
+                            <th scope="col">
+                                <div>
+                                    <?php if (!empty($book['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                    <?php endif; ?>
+                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                
+                                    <form action="?command=removeRead" method="post">
+                                        <input type="hidden" name="type" value="Recent Reads">
+                                        <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
+                                        <button id="remove" type="submit">x</button>
+                                    </form>
+                                </div>
+                            </th>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tr>
+            </table>
+        </section> 
+        <div id="search-results"></div>
+        <script src="assets/js/search.js"></script>    
+    </body>
+</html>

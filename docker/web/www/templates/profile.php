@@ -10,6 +10,7 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         <meta name="title" content="Bookshelf Profile Page">
         <title>BookShelf - profile</title>
         <link rel="stylesheet" href="styles/main.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <style>
             .remove {
                 background: transparent;
@@ -48,8 +49,8 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
             </div>
             <div>
                 <div class="stats">
-                    <h3><?=$total_followers?> followers</h3>
-                    <h3><?=$total_following?> following</h3>
+                    <h3 class="followers"><?=$total_followers?> followers</h3>
+                    <h3 class="following"><?=$total_following?> following</h3>
                     <h3><?=$total_read?> books read</h3>
                 </div>
                 <form action="?command=findFriends" method="post">
@@ -117,6 +118,18 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
             </table>
         </section> 
         <div id="search-results"></div>
+        <script>
+            $(document).ready(function() { 
+                $(".stats").on("click", ".following", function() {
+                    window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Following";
+                    return;
+                });
+                $(".stats").on("click", ".followers", function() {
+                    window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Followers";
+                    return;
+                });
+            });
+        </script>
         <script src="assets/js/search.js"></script>    
     </body>
 </html>

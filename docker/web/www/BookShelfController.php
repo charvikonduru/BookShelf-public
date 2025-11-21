@@ -2,7 +2,7 @@
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend()
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList()
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
 // error_reporting(E_ALL);
@@ -134,6 +134,12 @@ class BookShelfController {
                 break;
             case "unfollowFriend":
                 $this->unfollowFriend();
+                break;
+            case "friendProfile":
+                $this->showFriendProfile();
+                break;
+            case "showFriendList":
+                $this->showFriendList();
                 break;
             default:
                 $this->showHome();
@@ -309,10 +315,11 @@ class BookShelfController {
         }
         else {
             $user = $_SESSION["set_username"];
-        }   
-        $total_read = $this->getTotalBooksRead(); 
-        $total_followers = $this->getTotalFollowers();
-        $total_following = $this->getTotalFollowing();
+        }
+
+        $total_read = $this->getTotalBooksRead($user_id); 
+        $total_followers = $this->getTotalFollowers($user_id);
+        $total_following = $this->getTotalFollowing($user_id);
         $query = "SELECT b.id, b.title, b.author, b.cover
                 FROM bookshelf_user_profile p
                 JOIN bookshelf_books b ON p.book_id = b.id
@@ -327,6 +334,32 @@ class BookShelfController {
         $result = pg_query_params($this->db, $query, [$user_id]);
         $favorited = pg_fetch_all($result) ?? [];
         include("templates/profile.php");
+    }
+
+    public function showFriendProfile() {
+        $friend_username = trim($_GET['q'] ?? '');
+        $query = "SELECT id FROM bookshelf_users WHERE username = $1;";
+        $result = pg_query_params($this->db, $query, [$friend_username]);
+        $friend = pg_fetch_assoc($result);
+        $f_id = $friend['id'];
+        $total_read = $this->getTotalBooksRead($f_id); 
+        $total_followers = $this->getTotalFollowers($f_id);
+        $total_following = $this->getTotalFollowing($f_id);
+        $query = "SELECT b.id, b.title, b.author, b.cover
+                FROM bookshelf_user_profile p
+                JOIN bookshelf_books b ON p.book_id = b.id
+                WHERE p.user_id = $1;";
+        $result = pg_query_params($this->db, $query, [$f_id]);
+        $recent_reads = pg_fetch_all($result) ?? [];
+
+        $query = "SELECT b.id, b.title, b.author, b.cover
+                FROM bookshelf_user_profile p
+                JOIN bookshelf_books b ON p.book_id = b.id
+                WHERE p.user_id = $1 AND favorited = TRUE;";
+        $result = pg_query_params($this->db, $query, [$f_id]);
+        $favorited = pg_fetch_all($result) ?? [];
+        $already_following_ids = $this->getFollowingAccounts($friend_username);
+        include("templates/friendProfile.php");
     }
 
     public function findFriends() {
@@ -381,10 +414,43 @@ class BookShelfController {
                 $result = pg_query_params($this->db, $query, [$list_id, $user_id]);
             }
 
+            $query = "SELECT username FROM bookshelf_users WHERE id = $1;";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $friend = pg_fetch_assoc($result);
+
         }
         $already_following_ids = $this->getFollowingAccounts($_SESSION["search_name"]);
         $profiles = $this->getProfiles($_SESSION["search_name"]);
+
+        if($_POST['page'] == "friendProfile")
+        {
+            header("".join(["Location: ?command=friendProfile&q=", $friend['username']]));
+            return;
+        }
         include("templates/friends.php");
+    }
+
+    public function showFriendList() {
+        $list_type = trim($_GET['q'] ?? '');
+        $_SESSION["list_type"] = $list_type;
+        $user_id = $_SESSION['user_id'];
+        $profiles = [];
+        if($list_type == "Following")
+        {  
+            $friend_ids = $this->getFollowingAccounts($_SESSION["username"]);
+        }
+        else
+        {
+            $friend_ids = $this->getFollowersAccounts($_SESSION["username"]);
+        }
+        foreach($friend_ids as $f_id)
+        {
+            $query = "SELECT username FROM bookshelf_users u WHERE id = $1;";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $friend = pg_fetch_assoc($result);
+            $profiles[] = ["user_id" => $f_id, "username" => $friend["username"]];
+        }
+        include("templates/friendList.php");
     }
 
     public function getFollowingAccounts($searched_name)
@@ -396,8 +462,21 @@ class BookShelfController {
                 JOIN bookshelf_following_list fl on fl.following_id = f.id
                 WHERE u.id = $1;";
         $result = pg_query_params($this->db, $query, [$user_id]);
-        $already_following = pg_fetch_all($result) ?? [];
-        return array_column($already_following, 'user_id');
+        $following = pg_fetch_all($result) ?? [];
+        return array_column($following, 'user_id');
+    }
+
+    public function getFollowersAccounts($searched_name)
+    {
+        $user_id = $_SESSION['user_id'];
+        $query = "SELECT fl.user_id, u.username
+                FROM bookshelf_users u 
+                JOIN bookshelf_users_followers f on f.user_id = u.id
+                JOIN bookshelf_followers_list fl on fl.followers_id = f.id
+                WHERE u.id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $followers = pg_fetch_all($result) ?? [];
+        return array_column($followers, 'user_id');
     }
 
     public function getProfiles($searched_name)
@@ -409,7 +488,9 @@ class BookShelfController {
 
     public function unfollowFriend() {
         $user_id = $_SESSION['user_id'];
+        $page = "findFriend";
         if(isset($_POST['friend_id']) && !empty($_POST['friend_id'])) {
+            $page = $_POST['page'];
             $f_id = $_POST['friend_id'];
             $query = "SELECT id FROM bookshelf_users_following WHERE user_id = $1;";
             $result = pg_query_params($this->db, $query, [$user_id]);
@@ -427,9 +508,23 @@ class BookShelfController {
             $query = "DELETE FROM bookshelf_followers_list WHERE followers_id = $1 AND user_id = $2;";
             $result = pg_query_params($this->db, $query, [$list_id, $user_id]);
 
+            $query = "SELECT username FROM bookshelf_users WHERE id = $1;";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $friend = pg_fetch_assoc($result);
         }
         $already_following_ids = $this->getFollowingAccounts($_SESSION["search_name"]);
         $profiles = $this->getProfiles($_SESSION["search_name"]);
+
+        if($page == "friendProfile")
+        {
+            header("".join(["Location: ?command=friendProfile&q=", $friend['username']]));
+            return;
+        }
+        else if($page == "friendList")
+        {
+            header("".join(["Location: ?command=showFriendList&q=", $_SESSION["list_type"]]));
+            return;
+        }
         include("templates/friends.php");
     }
 
@@ -807,18 +902,16 @@ class BookShelfController {
     }
 
 
-    public function getTotalBooksRead()
+    public function getTotalBooksRead($user_id)
     {
-        $user_id = $_SESSION["user_id"];
         $query = "SELECT * FROM bookshelf_user_profile WHERE user_id = $1;";
         $result = pg_query_params($this->db, $query, [$user_id]);
 
         return pg_num_rows($result);
     }
 
-    public function getTotalFollowers()
+    public function getTotalFollowers($user_id)
     {
-        $user_id = $_SESSION["user_id"];
         $query = "SELECT id FROM bookshelf_users_followers WHERE user_id = $1;";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $followers = pg_fetch_assoc($result);
@@ -836,9 +929,8 @@ class BookShelfController {
         return pg_num_rows($result);
     }
 
-    public function getTotalFollowing()
+    public function getTotalFollowing($user_id)
     {
-        $user_id = $_SESSION["user_id"];
         $query = "SELECT id FROM bookshelf_users_following WHERE user_id = $1;";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $following = pg_fetch_assoc($result);

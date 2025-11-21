@@ -45,16 +45,17 @@
                         <?php foreach ($profiles as $p): ?>            
                             <div style="display: flex; align-items: center;">
                                 <!-- add profile picture when made available -->
-                                <!-- make so that you can view their profile if you click the name -->
-                                <p><?= htmlspecialchars($p['username']) ?></p>
+                                <p><a href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
                                 <?php if (in_array($p['id'], $already_following_ids)): ?>
                                     <form action="?command=unfollowFriend" method="post">
                                         <input type="hidden" name="friend_id" value="<?=$p['id']?>">
+                                        <input type="hidden" name="page" value="findFriend">
                                         <button style="background: transparent; display: inline; color: blue; margin-left: 10px; border-radius: 10px;" id="unfollow" type="submit">following</button>
                                     </form>
                                 <?php else: ?>
                                     <form action="?command=followFriend" method="post">
                                         <input type="hidden" name="friend_id" value="<?=$p['id']?>">
+                                        <input type="hidden" name="page" value="findFriend">
                                         <button style="margin-left: 10px; border-radius: 10px;" id="follow" type="submit">follow</button>
                                     </form>
                                 <?php endif; ?>
