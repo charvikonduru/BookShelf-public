@@ -2,7 +2,7 @@
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList()
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity()
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
 // error_reporting(E_ALL);
@@ -716,7 +716,7 @@ class BookShelfController {
                     $result = pg_query_params($this->db, $query, [$user, $book_id]);
                     if(pg_num_rows($result) == 0)
                     {
-                        $query = "INSERT INTO bookshelf_reviews (user_id, book_id, review_title, stars, comment) VALUES ($1, $2, $3, $4, $5);";
+                        $query = "INSERT INTO bookshelf_reviews (user_id, book_id, review_title, stars, comment, when_posted) VALUES ($1, $2, $3, $4, $5, NOW());";
                         $result = pg_query_params($this->db, $query, [$user, $book_id, $type_title, $stars, $comment]);
                     }
                 }
@@ -1165,7 +1165,7 @@ class BookShelfController {
                 FROM bookshelf_reviews r
                 JOIN bookshelf_books b ON r.book_id = b.id
                 JOIN bookshelf_users u ON r.user_id = u.id
-                WHERE r.user_id = $1;";
+                WHERE r.user_id = $1 AND r.when_posted > now() - interval '1 week';";
             $result = pg_query_params($this->db, $query, [$f_id]);
             $reviews = pg_fetch_all($result) ?? [];
             $recent_reviews[] = $reviews;

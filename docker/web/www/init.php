@@ -41,7 +41,7 @@
     $result = pg_query($db, $query);
 
     //book reviews - references users and books
-    $query = "CREATE TABLE bookshelf_reviews (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES bookshelf_books (id) ON DELETE CASCADE, review_title TEXT NOT NULL, stars INTEGER CHECK (stars BETWEEN 1 AND 5) NOT NULL DEFAULT 1, comment TEXT, UNIQUE (user_id, book_id));";
+    $query = "CREATE TABLE bookshelf_reviews (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE, book_id INTEGER NOT NULL REFERENCES bookshelf_books (id) ON DELETE CASCADE, review_title TEXT NOT NULL, stars INTEGER CHECK (stars BETWEEN 1 AND 5) NOT NULL DEFAULT 1, comment TEXT, when_posted TIMESTAMP NOT NULL DEFAULT NOW(), UNIQUE (user_id, book_id));";
     $result = pg_query($db, $query);
 
     //user profile showing books read and favorite books - references users and books
