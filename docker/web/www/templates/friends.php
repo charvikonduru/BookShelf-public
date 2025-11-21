@@ -45,7 +45,7 @@
                         <?php foreach ($profiles as $p): ?>            
                             <div style="display: flex; align-items: center;">
                                 <!-- add profile picture when made available -->
-                                <p><a href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
+                                <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
                                 <?php if (in_array($p['id'], $already_following_ids)): ?>
                                     <form action="?command=unfollowFriend" method="post">
                                         <input type="hidden" name="friend_id" value="<?=$p['id']?>">

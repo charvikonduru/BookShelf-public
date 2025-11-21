@@ -30,22 +30,21 @@
                 </form>
             </div>
         </section>
-        <div class="login-box" style="width: 80%;">
+        <div class="login-box">
             <section class="login-form">
                 <h2><?=$list_type?> List</h2> 
                 <div class="container">                
-                    <!-- maybe add option to search through followers/following -->
-                    <!-- <div class="input-row" style="display: flex; justify-content: center; align-items: center;">  
-                        <form action="?command=findFriends" method="post" style="display: flex; align-items: center; justify-content: center; width: 80%;">      
-                            <input type="text" name="friend_name" placeholder="Search for a username" required>
+                    <div class="input-row" style="display: flex; justify-content: center; align-items: center;">  
+                        <form action=<?=("".join(["?command=showFriendList&q=", $list_type]))?> method="post" style="display: flex; align-items: center; justify-content: center; width: 80%;">      
+                            <input type="text" name="friend_name" placeholder="Search for a username">
                             <button style="background-color: transparent; border: none; cursor: pointer;" type="submit"><img style="width: 25px; height: auto;" src="search_icon.png" alt="magnifying glass search icon"></button>
                         </form>
-                    </div> -->
+                    </div>
                     <?php if (!empty($profiles)): ?>
                         <?php foreach ($profiles as $p): ?>            
                             <div style="display: flex; align-items: center;">
                                 <!-- add profile picture when made available -->
-                                <p><a href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
+                                <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
                                 <form action="?command=unfollowFriend" method="post">
                                     <input type="hidden" name="friend_id" value="<?=$p['user_id']?>">
                                     <input type="hidden" name="page" value="friendList">

@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- 
+Sources used: https://stackoverflow.com/questions/8232713/how-to-display-scroll-bar-onto-a-html-table
+-->
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -7,6 +10,12 @@
         <meta name="title" content="Bookshelf Home Page">
         <title>BookShelf - home</title>
         <link rel="stylesheet" href="styles/main.css">
+        <style>
+            .activity-table {
+                height: 450px;
+                overflow:auto;
+            }    
+        </style>
     </head>
     <body>
         <section class="banner">
@@ -38,45 +47,50 @@
                 </section>
                 <h3>Recent Activity</h3>
                 <hr>
-                <table class="recent-activity">
-                    <tr>
-                        <td><img class="recent-activity-pfp" src="default_profile_pic.png" alt="default profile picture icon"></td>
-                        <td class="recent-activity-review">
-                            <div>
-                                <p><b>Sally P.</b> read Dune by Frank Herbert</p>
-                                <div class="ratings">
-                                    <img class="star" src="5-stars.png" alt="5 star review">
-                                    <div class="like">
-                                        <button><img src="heart.png" alt="red heart"></button>
-                                        <p>20</p>
-                                    </div> 
-                                </div>
-                                <p>Provides great insights into the story that the movie does not encapsulate. Looking forward to continuing the series.</p>
-                            </div>
-                        </td>
-                        <td><img src="books/dune_herbert.png" alt="cover of the book Dune by Frank Herbert"></td>
-                    </tr>
-                    <tr>
-                        <td><img class="recent-activity-pfp" src="default_profile_pic.png" alt="default profile picture icon"></td>
-                        <td class="recent-activity-review">
-                            <div>
-                                <p><b>Pauline G.</b> read It Ends With Us by Colleen Hoover</p>
-                                <div class="ratings">
-                                    <img class="star" src="1.5-stars.png" alt="1.5 star review">
-                                    <div class="like">
-                                        <button><img src="heart.png" alt="red heart"></button>
-                                        <p>11</p>
-                                    </div> 
-                                </div>
-                                <p>Poor writing and storyline. If you are looking for a good romance book, I would suggest looking elsewhere.</p>
-                            </div>
-                        </td>
-                        <td><img src="books/IEWU_hoover.png" alt="cover of the book It Ends With Us by Colleen Hoover"></td>
-                    </tr>
-                    <tr>
-                        <th colspan="3" scope="row">Load More Activity</th>
-                    </tr>
-                </table>       
+                <div class="activity-table">
+                    <table class="recent-activity">
+                        <?php if (!empty($recent_activity)): ?>
+                            <?php foreach($recent_activity as $review): ?>
+                                <?php foreach ($review as $r): ?>
+                                    <tr>
+                                        <td><img class="recent-activity-pfp" src="default_profile_pic.png" alt="default profile picture icon"></td>
+                                        <td class="recent-activity-review">
+                                            <div>
+                                                <p><b><?= htmlspecialchars($r['username']) ?></b> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p>
+                                                <p><b><?= htmlspecialchars($r['review_title']) ?></b></p>
+                                                <div class="ratings">
+                                                    <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
+                                                        <?php if($total_stars <= $r['stars'] ): ?>
+                                                            <img style="width: 50px; height: auto; padding: 3px;" class="star" src="selected-single-star.png" alt="selected star">
+                                                        <?php else: ?>
+                                                            <img style="width: 50px; height: auto; padding: 3px;" class="star" src="unselected-single-star.png" alt="unselected star">
+                                                        <?php endif; ?>
+                                                    <?php endfor; ?>
+                                                    <!-- likes for reviews? -->
+                                                    <!-- <div class="like">
+                                                        <button><img src="heart.png" alt="red heart"></button>
+                                                        <p>20</p>
+                                                    </div>  -->
+                                                </div>
+                                                <p><?= htmlspecialchars($r['comment']) ?></p>
+                                            </div>
+                                        </td>
+                                        <td>    
+                                            <?php if (!empty($r['cover'])): ?>
+                                                <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p>No recent reviews from friends</p>
+                        <?php endif; ?>
+                        <tr>
+                            <th colspan="3" scope="row">Load More Activity</th>
+                        </tr>
+                    </table>
+                </div>       
             </div>
             <section class="aside">
                 <h3>Recommended For You</h3>

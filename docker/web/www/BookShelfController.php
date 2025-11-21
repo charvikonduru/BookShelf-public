@@ -253,6 +253,7 @@ class BookShelfController {
     }
 
     public function showHome($message = "") {
+        $recent_activity = $this->recentActivity();
         include("templates/home.php");
     }
 
@@ -435,6 +436,7 @@ class BookShelfController {
         $_SESSION["list_type"] = $list_type;
         $user_id = $_SESSION['user_id'];
         $profiles = [];
+        $searched_name = '';
         if($list_type == "Following")
         {  
             $friend_ids = $this->getFollowingAccounts($_SESSION["username"]);
@@ -443,12 +445,21 @@ class BookShelfController {
         {
             $friend_ids = $this->getFollowersAccounts($_SESSION["username"]);
         }
+        if(isset($_POST['friend_name']) && !empty($_POST['friend_name'])) {
+            $searched_name = $_POST['friend_name'];
+            $searched_profiles = $this->getProfiles($searched_name);
+            $searched_ids = array_column($searched_profiles, 'id') ?? [];
+        }
         foreach($friend_ids as $f_id)
         {
-            $query = "SELECT username FROM bookshelf_users u WHERE id = $1;";
-            $result = pg_query_params($this->db, $query, [$f_id]);
-            $friend = pg_fetch_assoc($result);
-            $profiles[] = ["user_id" => $f_id, "username" => $friend["username"]];
+            if(!$searched_name ||  in_array($f_id, $searched_ids))
+            {
+                $query = "SELECT username FROM bookshelf_users u WHERE id = $1;";
+                $result = pg_query_params($this->db, $query, [$f_id]);
+                $friend = pg_fetch_assoc($result);
+                $profiles[] = ["user_id" => $f_id, "username" => $friend["username"]];
+            }
+            
         }
         include("templates/friendList.php");
     }
@@ -562,7 +573,7 @@ class BookShelfController {
 
     public function showReviews($message = "") {
         $user_id = $_SESSION["user_id"];
-         $query = "SELECT b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
+        $query = "SELECT b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
                 FROM bookshelf_reviews r
                 JOIN bookshelf_books b ON r.book_id = b.id
                 WHERE r.user_id = $1;";
@@ -1143,6 +1154,23 @@ class BookShelfController {
                 return;
             }
         }
+    }
+
+    public function recentActivity() {
+        $following_ids = $this->getFollowingAccounts($_SESSION['username']);
+        $recent_reviews = [];
+        foreach($following_ids as $f_id)
+        {
+            $query = "SELECT u.username, b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
+                FROM bookshelf_reviews r
+                JOIN bookshelf_books b ON r.book_id = b.id
+                JOIN bookshelf_users u ON r.user_id = u.id
+                WHERE r.user_id = $1;";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $reviews = pg_fetch_all($result) ?? [];
+            $recent_reviews[] = $reviews;
+        }
+        return $recent_reviews;
     }
 
 }
