@@ -2,7 +2,7 @@
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity()
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented friendCollections()
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
 // error_reporting(E_ALL);
@@ -140,6 +140,9 @@ class BookShelfController {
                 break;
             case "showFriendList":
                 $this->showFriendList();
+                break;
+            case "showFriendCollections":
+                $this->showFriendCollections();
                 break;
             default:
                 $this->showHome();
@@ -383,6 +386,35 @@ class BookShelfController {
         $favorited = pg_fetch_all($result) ?? [];
         $already_following_ids = $this->getFollowingAccounts($friend_username);
         include("templates/friendProfile.php");
+    }
+
+    public function showFriendCollections() {
+        $friend_username = trim($_GET['q'] ?? '');
+        $query = "SELECT id FROM bookshelf_users WHERE username = $1;";
+        $result = pg_query_params($this->db, $query, [$friend_username]);
+        $friend = pg_fetch_assoc($result);
+        $f_id = $friend['id'];
+        $total_read = $this->getTotalBooksRead($f_id); 
+        $total_followers = $this->getTotalFollowers($f_id);
+        $total_following = $this->getTotalFollowing($f_id);
+
+        $query = "SELECT b.id, b.title, b.author, b.cover
+                FROM bookshelf_user_profile p
+                JOIN bookshelf_books b ON p.book_id = b.id
+                WHERE p.user_id = $1 AND favorited = TRUE;";
+        $result = pg_query_params($this->db, $query, [$f_id]);
+        $favorited = pg_fetch_all($result) ?? [];
+        $already_following_ids = $this->getFollowingAccounts($friend_username);
+
+        $query = "SELECT DISTINCT ON (c.id) c.id, c.title, c.likes, b.cover
+                FROM bookshelf_collections c
+                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                JOIN bookshelf_books b ON cb.book_id = b.id
+                WHERE c.user_id = $1
+                ORDER BY c.id, b.id; ";
+        $result = pg_query_params($this->db, $query, [$f_id]);
+        $collection_covers = pg_fetch_all($result) ?: [];
+        include("templates/friendCollections.php");
     }
 
     public function findFriends() {
