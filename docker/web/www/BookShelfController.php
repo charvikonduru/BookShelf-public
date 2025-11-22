@@ -844,7 +844,7 @@ class BookShelfController {
     public function editProfile($message = "") {
         $id = $_SESSION["user_id"];
         $user = $_SESSION["username"];
-        $total_read = $this->getTotalBooksRead();
+        $total_read = $this->getTotalBooksRead($id);
         $query = "SELECT b.id, b.title, b.author, b.cover
                 FROM bookshelf_user_profile p
                 JOIN bookshelf_books b ON p.book_id = b.id
