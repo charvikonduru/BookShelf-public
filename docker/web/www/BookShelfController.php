@@ -1,5 +1,5 @@
 <?php
-// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email
+// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
 //Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks()
@@ -238,6 +238,41 @@ class BookShelfController {
     }
 
     public function showHome($message = "") {
+        $user_id = $_SESSION['user_id'];
+        // query for recent activity (most 5 recent books)
+        $query = "SELECT u.username, b.title, b.author, r.stars, r.comment, b.cover
+            FROM bookshelf_user_profile up
+            JOIN bookshelf_users u ON up.user_id = u.id
+            JOIN bookshelf_books b ON up.book_id = b.id
+            LEFT JOIN bookshelf_reviews r ON r.user_id = u.id AND r.book_id = b.id
+            ORDER BY up.when_read DESC
+            LIMIT 5; ";
+        $result = pg_query_params($this->db, $query, []);
+        $recent_activity = pg_fetch_all($result) ?: [];
+
+        // query for recommended books (top 3 only)
+        $query = "SELECT b.id, b.title, b.author, b.cover
+            FROM bookshelf_books b
+            WHERE b.id NOT IN (
+                SELECT book_id FROM bookshelf_user_profile WHERE user_id = $1
+            )
+            ORDER BY b.average_rating DESC
+            LIMIT 3; ";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $recommended_books = pg_fetch_all($result) ?: [];
+
+        // query for popular books
+        $query = "SELECT b.id, b.title, b.author, b.cover
+            FROM bookshelf_books b
+            JOIN bookshelf_collection_books cb ON cb.book_id = b.id
+            JOIN bookshelf_collections c ON cb.collection_id = c.id
+            GROUP BY b.id
+            ORDER BY SUM(c.likes) DESC
+            LIMIT 3;
+        ";
+        $result = pg_query_params($this->db, $query, []);
+        $popular_books = pg_fetch_all($result) ?: [];
+
         include("templates/home.php");
     }
 
