@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Simone Steverson - vzg5rc, wrote html and styling, add total collection count, added add collection button functionality, added ability to delete collections, added ability to click a collection and show books inside, added code to display collections (remove dummy data)">
         <meta name="author" content="Charvi Konduru - wmd5vb, implemented add/remove book to/from collection functionality">
+        <meta name="author" content="Cathy Joseph - hjj2rw, added implementation for using objects for displaying others' collections instead of the previous dummy data">
         <meta name="title" content="Bookshelf Collections Page">
         <title>BookShelf - collections</title>
         <link rel="stylesheet" href="styles/main.css">
@@ -63,50 +64,34 @@
                 </tr>
                 <tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>
             </table>
-        </section>     
+        </section>   
+
+        <!-- Aside: Others' Collections -->
         <section class="explore">
             <h3>Explore Others' Collections</h3>
             <hr>
             <table>
-                <tr>
-                    <td>
-                        <img src="books/twisty-collect.png" alt="stagered book stack with The Maid's Diary by Loreth Anne White on top">
-                        <div>
-                            <h4>Twisty Mysteries</h4>
-                            <p>created by: achristy&lt;3</p>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>20k</p>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <img src="books/ghost-collect.png" alt="stagered book stap with Deep and Dark and Dangerous by Mary Downing Hahn on top">
-                        <div>
-                            <h4>Downing Hahn's Ghost Stories</h4>
-                            <p>created by: fearchaser</p>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>13k</p>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <img src="books/movie-collect.png" alt="stagered book stack  with the Twilight saga: Breaking Dawn by Stephenie Meyer on top">
-                        <div>
-                            <h4>Movie Adapted Books</h4>
-                            <p>created by: screenager67</p>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>154k</p>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
+                <?php if (!empty($other_collections)): ?>
+                    <?php foreach($other_collections as $collection): ?>
+                        <tr>
+                            <td>
+                                <img src="books/<?= htmlspecialchars($collection['cover']) ?>" alt="<?= htmlspecialchars($collection['title']) ?>">
+                                <div>
+                                    <h4><?= htmlspecialchars($collection['title']) ?></h4>
+                                    <p>created by: <?= htmlspecialchars($collection['username']) ?></p>
+                                    <div class="like">
+                                        <button><img src="heart.png" alt="red heart"></button>
+                                        <p><?= htmlspecialchars($collection['likes']) ?></p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td>No other collections to explore currently.</td>
+                    </tr>
+                <?php endif; ?>
             </table>  
         </section>  
         <hr>

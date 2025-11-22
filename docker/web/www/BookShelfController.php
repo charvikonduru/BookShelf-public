@@ -1,7 +1,7 @@
 <?php
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
-//Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
+//Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging, implemented getting Others' Collections in showCollections()
 //Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity()
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
@@ -300,6 +300,19 @@ class BookShelfController {
                 WHERE c.user_id = $1 AND c.title = 'Currently Reading'";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $reading_list = pg_fetch_all($result) ?: [];
+
+        // Get Others' Collections (get top 3 liked collections)
+        $query = "SELECT DISTINCT ON (c.id) c.id, c.title, c.likes, b.cover, u.username
+                FROM bookshelf_collections c
+                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                JOIN bookshelf_books b ON cb.book_id = b.id
+                JOIN bookshelf_users u ON c.user_id = u.id
+                WHERE c.user_id != $1
+                ORDER BY c.id, c.likes DESC, b.id
+                LIMIT 3;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $other_collections = pg_fetch_all($result) ?: [];
+        
         
         include("templates/collections.php");
     }
