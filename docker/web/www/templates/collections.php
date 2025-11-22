@@ -3,8 +3,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Simone Steverson - vzg5rc, wrote html and styling, add total collection count, added add collection button functionality, added ability to delete collections, added ability to click a collection and show books inside, added code to display collections (remove dummy data)">
+        <meta name="author" content="Simone Steverson - vzg5rc, wrote html and styling, add total collection count, added add collection button functionality, added ability to delete collections, added ability to click a collection and show books inside, added code to display collections (remove dummy data), added ability to like collections, updated display of others collections">
         <meta name="author" content="Charvi Konduru - wmd5vb, implemented add/remove book to/from collection functionality">
+        <meta name="author" content="Cathy Joseph - hjj2rw, added implementation for using objects for displaying others' collections instead of the previous dummy data">
         <meta name="title" content="Bookshelf Collections Page">
         <title>BookShelf - collections</title>
         <link rel="stylesheet" href="styles/main.css">
@@ -71,74 +72,66 @@
                 </tr>
                 <tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>
             </table>
-        </section>     
-        <section class="explore">
+            <hr>
+            <div class="currently-reading">
+                <h3>Currently Reading</h3>
+                
+                <!-- Show current books -->
+                <?php if (!empty($reading_list)): ?>
+                    <?php foreach ($reading_list as $book): ?>
+                        <div class="book-entry">
+                            <h4><?= htmlspecialchars($book['title']) ?></h4>
+                            <p>By <?= htmlspecialchars($book['author']) ?></p>
+                            
+                            <!-- Remove book -->
+                            <form action="?command=removeFromCurrentlyReading" method="post">
+                                <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
+                                <button type="submit">Remove</button>
+                            </form>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p>No books in your Currently Reading Collection.</p>
+                <?php endif; ?>
+            </div>
+        </section>   
+
+        <!-- Aside: Others' Collections -->
+        <section class="explore" style="height: 100%;">
             <h3>Explore Others' Collections</h3>
             <hr>
-            <table>
-                <tr>
-                    <td>
-                        <img src="books/twisty-collect.png" alt="stagered book stack with The Maid's Diary by Loreth Anne White on top">
-                        <div>
-                            <h4>Twisty Mysteries</h4>
-                            <p>created by: achristy&lt;3</p>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>20k</p>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <img src="books/ghost-collect.png" alt="stagered book stap with Deep and Dark and Dangerous by Mary Downing Hahn on top">
-                        <div>
-                            <h4>Downing Hahn's Ghost Stories</h4>
-                            <p>created by: fearchaser</p>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>13k</p>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <img src="books/movie-collect.png" alt="stagered book stack  with the Twilight saga: Breaking Dawn by Stephenie Meyer on top">
-                        <div>
-                            <h4>Movie Adapted Books</h4>
-                            <p>created by: screenager67</p>
-                            <div class="like">
-                                <button><img src="heart.png" alt="red heart"></button>
-                                <p>154k</p>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            </table>  
+            <table class="collect-table">
+                <?php if (!empty($other_collections)): ?>
+                    <?php foreach ($other_collections as $o): ?>
+                        <tr class="collections">    
+                            <td class="entry" data-collection-id="<?= $o['id'] ?>">
+                                <?php if (!empty($o['cover'])): ?>
+                                    <img src="<?= htmlspecialchars($o['cover']) ?>" alt="Book cover">
+                                <?php endif; ?>
+                                <div>
+                                    <h4><?= htmlspecialchars($o['title']) ?></h4>
+                                    <p>created by: <?= htmlspecialchars($o['username']) ?></p>
+                                    <form action="?command=likeCollection" method="post">
+                                        <div class="like">
+                                            <input type="hidden" name="c_id" value="<?= $o['id'] ?>">
+                                            <input type="hidden" name="returnCommand" value="?command=collection">
+                                            <?php if($likes[$o['id']]['heart'] == "full"): ?>
+                                                <button><img src="heart.png" alt="red heart"></button>
+                                            <?php else: ?>
+                                                <button><img src="empty-heart.png" alt="empty heart"></button>
+                                            <?php endif; ?>
+                                            <p><?=$likes[$o['id']]['likes']?></p>
+                                        </div>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <td>No other collections to explore currently.</td>
+                <?php endif; ?>
+            </table>
         </section>  
-        <hr>
-        <div class="currently-reading">
-            <h3>Currently Reading</h3>
-            
-            <!-- Show current books -->
-            <?php if (!empty($reading_list)): ?>
-                <?php foreach ($reading_list as $book): ?>
-                    <div class="book-entry">
-                        <h4><?= htmlspecialchars($book['title']) ?></h4>
-                        <p>By <?= htmlspecialchars($book['author']) ?></p>
-                        
-                        <!-- Remove book -->
-                        <form action="?command=removeFromCurrentlyReading" method="post">
-                            <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
-                            <button type="submit">Remove</button>
-                        </form>
-                    </div>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <p>No books in your Currently Reading Collection.</p>
-            <?php endif; ?>
-        </div>
         <div id="search-results"></div>
         <script>
             $(document).ready(function() { 

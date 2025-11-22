@@ -1,8 +1,8 @@
 <?php
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
-//Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented friendCollections(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), debugging and troubleshooting
+//Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging, implemented getting Others' Collections in showCollections()
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented friendCollections(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, debugging and troubleshooting
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
 // error_reporting(E_ALL);
@@ -327,6 +327,38 @@ class BookShelfController {
                 WHERE c.user_id = $1 AND c.title = 'Currently Reading'";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $reading_list = pg_fetch_all($result) ?: [];
+
+        // Get Others' Collections (get top 3 liked collections)
+        $query = "SELECT DISTINCT ON (c.id) c.id, c.title, b.cover, u.username
+                FROM bookshelf_collections c
+                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                JOIN bookshelf_books b ON cb.book_id = b.id
+                JOIN bookshelf_users u ON c.user_id = u.id
+                JOIN bookshelf_likes l ON l.collection_id = c.id
+                JOIN bookshelf_likes_list ll ON l.id = ll.likes_id
+                WHERE c.user_id != $1
+                GROUP BY c.id, b.id, u.username
+                ORDER BY c.id, COUNT(ll.user_id) DESC, b.id
+                LIMIT 3;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $other_collections = pg_fetch_all($result) ?: [];
+        $other_ids = array_column($other_collections, 'id');
+
+        foreach ($other_ids as $o)
+        {
+            $user_likes = $this->getLikes($o);
+            $liked_ids = array_column($user_likes, 'user_id');
+            if(!isset($likes[$o]))
+            {
+                if(in_array($user_id, $liked_ids)) {
+                    $likes[$o] = ["likes" => $this->getTotalLikes($o), "heart" => "full"];
+                }
+                else {
+                    $likes[$o] = ["likes" => $this->getTotalLikes($o), "heart" => "empty"];
+                }
+            }
+        }
+        
         
         include("templates/collections.php");
     }
