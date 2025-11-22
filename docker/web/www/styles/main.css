@@ -101,6 +101,7 @@
     display: block;
 }
 
+.col-1{ width: 8.33%; }
 .col-2{ width: 16.67%; }
 .col-4{ width: 33.33%; }
 .col-7 { width: 58.33%; }

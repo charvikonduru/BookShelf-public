@@ -11,6 +11,9 @@
             .remove {
                 background: transparent;
             }    
+            #toggle {
+                float: left;
+            }
         </style>
     </head>
     <body>
@@ -60,57 +63,61 @@
                     <h3><?=$total_read?> books read</h3>
                 </div>
             </div>
-        </section>   
-        <section class="col-4">
-            <h3>Favorite Books</h3>
-            <hr>
-            <table class="recent-reads-table">
-                <tr>
-                    <?php if (!empty($favorited)): ?>
-                        <?php foreach ($favorited as $book): ?>                        
-                            <th scope="col">
-                                <div>
-                                    <?php if (!empty($book['cover'])): ?>
-                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
-                                    <?php endif; ?>
-                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
-                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
-                                </div>
-                            </th>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tr>
-            </table>
-        </section> 
-        <section class="col-7">
-            <div class="recent-reads">
-                <h3>Recent Reads</h3>
-            </div>
-            <hr>
-            <table class="recent-reads-table">
-                <tr>
-                    <?php if (!empty($recent_reads)): ?>
-                        <?php foreach ($recent_reads as $book): ?>                        
-                            <th scope="col">
-                                <div>
-                                    <?php if (!empty($book['cover'])): ?>
-                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
-                                    <?php endif; ?>
-                                    <h4><?= htmlspecialchars($book['title']) ?></h4>
-                                    <p>By <?= htmlspecialchars($book['author']) ?></p>
-                                
-                                    <form action="?command=removeRead" method="post">
-                                        <input type="hidden" name="type" value="Recent Reads">
-                                        <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
-                                        <button id="remove" type="submit">x</button>
-                                    </form>
-                                </div>
-                            </th>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </tr>
-            </table>
-        </section> 
+        </section>
+        <section class="col-12">
+            <section class="col-4">
+                <h3>Favorite Books</h3>
+                <hr>
+                <table class="recent-reads-table">
+                    <tr>
+                        <?php if (!empty($favorited)): ?>
+                            <?php foreach ($favorited as $book): ?>                        
+                                <th scope="col">
+                                    <div>
+                                        <?php if (!empty($book['cover'])): ?>
+                                            <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                        <?php endif; ?>
+                                        <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                        <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                    </div>
+                                </th>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tr>
+                </table>
+            </section>
+            <section class="col-7">
+                <div style="display: flex;">
+                    <h3>Recent Reads</h3>
+                    <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
+                    <h3 style="float: left;"><a style="float: left; text-decoration: none; color: black;" href=<?=("".join(["?command=showFriendCollections&q=", $friend_username]))?>>Collections</a></h3>
+                </div>
+                <hr>
+                <table class="recent-reads-table">
+                    <tr>
+                        <?php if (!empty($recent_reads)): ?>
+                            <?php foreach ($recent_reads as $book): ?>                        
+                                <th scope="col">
+                                    <div>
+                                        <?php if (!empty($book['cover'])): ?>
+                                            <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                        <?php endif; ?>
+                                        <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                        <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                    
+                                        <form action="?command=removeRead" method="post">
+                                            <input type="hidden" name="type" value="Recent Reads">
+                                            <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
+                                            <button id="remove" type="submit">x</button>
+                                        </form>
+                                    </div>
+                                </th>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tr>
+                </table>
+            </section>
+        </section>
         <div id="search-results"></div>
         <script src="assets/js/search.js"></script>    
     </body>
