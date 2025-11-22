@@ -34,9 +34,6 @@
     <main>
         <div class="reviews-header">
             <h3><?=$type?>: <?= htmlspecialchars($collection_books[0]['collection_title'])?></h3>
-            <?php if(!empty($collection_books['likes'])): ?>
-                <p><?= htmlspecialchars($collection_books[0]['likes'])?> Likes</p>
-            <?php endif; ?>
             <form action="?command=addBook" method="post">
                 <input type="hidden" value="<?=$type?>" name="add_type">
                 <input type="hidden" value="<?= htmlspecialchars($collection_books[0]['collection_title'])?>" name="title">

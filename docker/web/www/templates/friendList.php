@@ -45,11 +45,19 @@
                             <div style="display: flex; align-items: center;">
                                 <!-- add profile picture when made available -->
                                 <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
-                                <form action="?command=unfollowFriend" method="post">
-                                    <input type="hidden" name="friend_id" value="<?=$p['user_id']?>">
-                                    <input type="hidden" name="page" value="friendList">
-                                    <button style="background: transparent; display: inline; color: blue; margin-left: 10px; border-radius: 10px;" id="unfollow" type="submit">following</button>
-                                </form>
+                                <?php if ($list_type == "Followers" && !in_array($p['user_id'], $following_ids)): ?>
+                                    <form action="?command=followFriend" method="post">
+                                        <input type="hidden" name="friend_id" value="<?=$p['user_id']?>">
+                                        <input type="hidden" name="page" value="friendList">
+                                        <button style="margin-left: 10px; border-radius: 10px;" id="follow" type="submit">follow</button>
+                                    </form>
+                                <?php else: ?>
+                                    <form action="?command=unfollowFriend" method="post">
+                                        <input type="hidden" name="friend_id" value="<?=$p['user_id']?>">
+                                        <input type="hidden" name="page" value="friendList">
+                                        <button style="background: transparent; display: inline; color: blue; margin-left: 10px; border-radius: 10px;" id="unfollow" type="submit">following</button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>

@@ -41,7 +41,7 @@ Authors: Cathy Joseph (added script to show user the appropriate error message f
 
                 <p style="font-size: smaller;"><?=$message?></p>
 
-                <?php if(!empty($errors) && !isset($errors['username']) && !isset($errors['password'])): ?>
+                <?php if(!empty($errors) && !isset($errors['email']) && !isset($errors['password'])): ?>
                     <p style="font-size: smaller; color: red;">Login failed. Please check your credentials.</p>
                 <?php endif; ?>
 
@@ -49,10 +49,10 @@ Authors: Cathy Joseph (added script to show user the appropriate error message f
                     <div class="container">
                         <div class="input-row">
                             <label for="usr">Email:</label>
-                            <input type="text" id="usr" placeholder="Enter your Username" name="usr" required><br>
+                            <input type="text" id="usr" placeholder="Enter your Email" name="usr" required><br>
 
-                            <?php if(isset($errors['username'])): ?>
-                                <p style="font-size: smaller; color: red;"><?=htmlspecialchars($errors['username'])?></p>
+                            <?php if(isset($errors['email'])): ?>
+                                <p style="font-size: smaller; color: red;"><?=htmlspecialchars($errors['email'])?></p>
                             <?php endif; ?>
                             
                         </div>

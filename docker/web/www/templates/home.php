@@ -57,7 +57,8 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                                         <td><img class="recent-activity-pfp" src="default_profile_pic.png" alt="default profile picture icon"></td>
                                         <td class="recent-activity-review">
                                             <div>
-                                                <p><b><?= htmlspecialchars($r['username']) ?></b> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p>
+                                                <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", htmlspecialchars($r['username'])]))?>><b><?= htmlspecialchars($r['username']) ?></b></a> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p>
+                                                <!-- <p><b><?= htmlspecialchars($r['username']) ?></b> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p> -->
                                                 <p><b><?= htmlspecialchars($r['review_title']) ?></b></p>
                                                 <div class="ratings">
                                                     <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
@@ -67,11 +68,6 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                                                             <img style="width: 50px; height: auto; padding: 3px;" class="star" src="unselected-single-star.png" alt="unselected star">
                                                         <?php endif; ?>
                                                     <?php endfor; ?>
-                                                    <!-- likes for reviews? -->
-                                                    <!-- <div class="like">
-                                                        <button><img src="heart.png" alt="red heart"></button>
-                                                        <p>20</p>
-                                                    </div>  -->
                                                 </div>
                                                 <p><?= htmlspecialchars($r['comment']) ?></p>
                                             </div>
@@ -88,7 +84,7 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                             <p>No recent reviews from friends</p>
                         <?php endif; ?>
                         <tr>
-                            <th colspan="3" scope="row">Load More Activity</th>
+                            <th colspan="3" scope="row">No More Recent Activity</th>
                         </tr>
                     </table>
                 </div>       

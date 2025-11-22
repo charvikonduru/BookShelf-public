@@ -17,15 +17,15 @@
     }
 
     //users table with account information (uername, password, account creation timestamp) - referenced by collections, read_lists, reviews, user_profiles, users_following, users_followers, following_list, followers_list
-    $query = "CREATE TABLE bookshelf_users (id SERIAL PRIMARY KEY, email VARCHAR(30) UNIQUE NOT NULL, username VARCHAR(30) UNIQUE NOT NULL, passwd VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
+    $query = "CREATE TABLE bookshelf_users (id SERIAL PRIMARY KEY, email VARCHAR(30) UNIQUE NOT NULL, username VARCHAR(30) UNIQUE, passwd VARCHAR(60) NOT NULL, account_created TIMESTAMP NOT NULL DEFAULT NOW());";
     $result = pg_query($db, $query);
 
     //books table with basic book information - referenced by collection_books, read_list_books, reviews, user_profiles
-    $query = "CREATE TABLE bookshelf_books (id SERIAL PRIMARY KEY, title VARCHAR(100) NOT NULL, author VARCHAR(100) NOT NULL, description TEXT, cover CHARACTER varying(300), genre VARCHAR(75), average_rating NUMERIC(3,2) CHECK (average_rating BETWEEN 0.00 AND 5.00) NOT NULL DEFAULT 0.00);";
+    $query = "CREATE TABLE bookshelf_books (id SERIAL PRIMARY KEY, title VARCHAR(100) NOT NULL, author VARCHAR(100) NOT NULL, description TEXT, cover CHARACTER varying(300), average_rating NUMERIC(3,2) CHECK (average_rating BETWEEN 0.00 AND 5.00) NOT NULL DEFAULT 0.00);";
     $result = pg_query($db, $query);
-
-    //public book collections - references users, referenced by collection_books
-    $query = "CREATE TABLE bookshelf_collections (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL, likes INTEGER NOT NULL DEFAULT 0, UNIQUE(user_id, title));";
+    
+    //public book collections - references users and likes, referenced by collection_books
+    $query = "CREATE TABLE bookshelf_collections (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE, title VARCHAR(75) NOT NULL, UNIQUE(user_id, title));";
     $result = pg_query($db, $query);
 
     //books associated with collections - references collections and books
@@ -52,7 +52,7 @@
     $query = "CREATE TABLE bookshelf_users_following (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE);";
     $result = pg_query($db, $query);
 
-    //table containing all the users on a following list - references users_following
+    //table containing all the users on a following list - references users_following and users
     $query = "CREATE TABLE bookshelf_following_list (following_id INTEGER NOT NULL REFERENCES bookshelf_users_following (id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE, PRIMARY KEY (following_id, user_id));";
     $result = pg_query($db, $query);
 
@@ -60,8 +60,16 @@
     $query = "CREATE TABLE bookshelf_users_followers (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE);";
     $result = pg_query($db, $query);
 
-    //table containing all the users on a followers list - references users_followers
+    //table containing all the users on a followers list - references users_followers and users
     $query = "CREATE TABLE bookshelf_followers_list (followers_id INTEGER NOT NULL REFERENCES bookshelf_users_followers (id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE, PRIMARY KEY (followers_id, user_id));";
+    $result = pg_query($db, $query);
+
+    //table with the id of a collections likes list - references collections, referenced by likes_list
+    $query = "CREATE TABLE bookshelf_likes (id SERIAL PRIMARY KEY, collection_id INTEGER NOT NULL REFERENCES bookshelf_collections (id) ON DELETE CASCADE);";
+    $result = pg_query($db, $query);
+
+    //table containing all the users that liked a collection - references likes and users
+    $query = "CREATE TABLE bookshelf_likes_list (likes_id INTEGER NOT NULL REFERENCES bookshelf_likes (id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES bookshelf_users (id) ON DELETE CASCADE, PRIMARY KEY (likes_id, user_id));";
     $result = pg_query($db, $query);
 
     echo "Successful Initialization";

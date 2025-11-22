@@ -50,10 +50,18 @@
                                 <?php endif; ?>
                                 <figcaption>
                                     <h4><?= htmlspecialchars($c['title']) ?></h4>
-                                    <div class="like">
-                                        <button><img src="heart.png" alt="red heart"></button>
-                                        <p><?= $c['likes'] ?></p>
-                                    </div>
+                                    <form action="?command=likeCollection" method="post">
+                                        <div class="like">
+                                            <input type="hidden" name="c_id" value="<?= $c['id'] ?>">
+                                            <input type="hidden" name="returnCommand" value="?command=collection">
+                                            <?php if($likes[$c['id']]['heart'] == "full"): ?>
+                                                <button><img src="heart.png" alt="red heart"></button>
+                                            <?php else: ?>
+                                                <button><img src="empty-heart.png" alt="empty heart"></button>
+                                            <?php endif; ?>
+                                            <p><?=$likes[$c['id']]['likes']?></p>
+                                        </div>
+                                    </form>
                                 </figcaption>
                             </figure></td>
                         <?php endforeach; ?>
