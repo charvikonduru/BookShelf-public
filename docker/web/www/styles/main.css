@@ -329,6 +329,7 @@ table td {
     display: flex;
 }
 
+
 @media (max-width: 1000px) {
   .recent-activity {
     width: 100%;
