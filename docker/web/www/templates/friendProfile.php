@@ -41,7 +41,11 @@
         </section>
         <section class="user-info">
             <div class="pfp">
-                <img src="default_profile_pic.png" alt="default profile picture icon">
+                <?php if ($pfp == "default"): ?>
+                    <img src="default_profile_pic.png" alt="default profile picture icon">
+                <?php else: ?>
+                    <img style="border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                <?php endif; ?>
                 <h3><?=$friend_username?></h3>
                 <?php if (in_array($f_id, $already_following_ids)): ?>
                     <form action="?command=unfollowFriend" method="post">

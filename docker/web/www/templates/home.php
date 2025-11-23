@@ -52,32 +52,37 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                     <table class="recent-activity">
                         <?php if (!empty($recent_activity)): ?>
                             <?php foreach($recent_activity as $review): ?>
-                                <?php foreach ($review as $r): ?>
-                                    <tr>
-                                        <td><img class="recent-activity-pfp" src="default_profile_pic.png" alt="default profile picture icon"></td>
-                                        <td class="recent-activity-review">
-                                            <div>
-                                                <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", htmlspecialchars($r['username'])]))?>><b><?= htmlspecialchars($r['username']) ?></b></a> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p>
-                                                <p><b><?= htmlspecialchars($r['review_title']) ?></b></p>
-                                                <div class="ratings">
-                                                    <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
-                                                        <?php if($total_stars <= $r['stars'] ): ?>
-                                                            <img style="width: 30px; height: auto; padding: 3px;" class="star" src="selected-single-star.png" alt="selected star">
-                                                        <?php else: ?>
-                                                            <img style="width: 30px; height: auto; padding: 3px;" class="star" src="unselected-single-star.png" alt="unselected star">
-                                                        <?php endif; ?>
-                                                    <?php endfor; ?>
-                                                </div>
-                                                <p><?= htmlspecialchars($r['comment']) ?></p>
+                                <?php $pfp = $review['pfp']; $r = $review['review']; ?>
+                                <tr>
+                                    <td>
+                                        <?php if ($pfp == "default"): ?>
+                                            <img style="width: 170px; height: auto;" src="default_profile_pic.png" alt="default profile picture icon">
+                                        <?php else: ?>
+                                            <img style="width: 170x; height: auto; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="recent-activity-review">
+                                        <div>
+                                            <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", htmlspecialchars($r['username'])]))?>><b><?= htmlspecialchars($r['username']) ?></b></a> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p>
+                                            <p><b><?= htmlspecialchars($r['review_title']) ?></b></p>
+                                            <div class="ratings">
+                                                <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
+                                                    <?php if($total_stars <= $r['stars'] ): ?>
+                                                        <img style="width: 30px; height: auto; padding: 3px;" class="star" src="selected-single-star.png" alt="selected star">
+                                                    <?php else: ?>
+                                                        <img style="width: 30px; height: auto; padding: 3px;" class="star" src="unselected-single-star.png" alt="unselected star">
+                                                    <?php endif; ?>
+                                                <?php endfor; ?>
                                             </div>
-                                        </td>
-                                        <td>    
-                                            <?php if (!empty($r['cover'])): ?>
-                                                <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
+                                            <p><?= htmlspecialchars($r['comment']) ?></p>
+                                        </div>
+                                    </td>
+                                    <td>    
+                                        <?php if (!empty($r['cover'])): ?>
+                                            <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
                             <p>No recent reviews from friends</p>

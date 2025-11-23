@@ -37,8 +37,13 @@
 
                 <p style="font-size: smaller;"><?=$message?></p>
                 <div id="error"></div>
-                <form action="?command=editProfile" method="post">
+                <form action="?command=editProfile" method="post" enctype="multipart/form-data">
                     <div class="container">
+                        <div class="input-row">
+                            <label for="pfp" style="padding-left: 10px;">Upload a Profile Picture</label>
+                            <input id="pfp" name="pfp" type="file">
+                        </div>
+
                         <div class="input-row">
                             <label for="usr">Set Username: </label>
                             <input type="text" id="usr" placeholder="Enter new username" name="usr"><br>

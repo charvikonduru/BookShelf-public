@@ -1,8 +1,8 @@
 <?php
-// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc
+// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc, https://www.darklaunch.com/php-file-upload-error-codes-upload-err-ok.html, https://html.form.guide/php-form/html5-input-type-file/, https://techlister.com/php/check-if-the-uploaded-file-is-an-image-in-php/
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging, implemented getting Others' Collections in showCollections()
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented friendCollections(), implemented friendCollectionBooks(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, implemented showFriendReviews(), implemented showFriendFriends(), debugging and troubleshooting
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented friendCollections(), implemented friendCollectionBooks(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, implemented showFriendReviews(), implemented showFriendFriends(), added profile picture functionality, debugging and troubleshooting
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
 // error_reporting(E_ALL);
@@ -447,6 +447,11 @@ class BookShelfController {
                 WHERE p.user_id = $1 AND favorited = TRUE;";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $favorited = pg_fetch_all($result) ?? [];
+
+        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $profile_pic = pg_fetch_assoc($result);
+        $pfp = $profile_pic['profile_pics'] ?? "default";
         include("templates/profile.php");
     }
 
@@ -475,6 +480,11 @@ class BookShelfController {
         $result = pg_query_params($this->db, $query, [$f_id]);
         $favorited = pg_fetch_all($result) ?? [];
         $already_following_ids = $this->getFollowingAccounts($user_id);
+
+        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+        $result = pg_query_params($this->db, $query, [$f_id]);
+        $profile_pic = pg_fetch_assoc($result);
+        $pfp = $profile_pic['profile_pics'] ?? "default";
         include("templates/friendProfile.php");
     }
 
@@ -1125,7 +1135,7 @@ class BookShelfController {
         $result = pg_query_params($this->db, $query, [$id]);
         $favorited = pg_fetch_all($result) ?? [];
 
-        if((isset($_POST["usr"]) && !empty($_POST["usr"])) || (isset($_POST["selectedBooks"]) && !empty($_POST["selectedBooks"])))
+        if((isset($_POST["usr"]) && !empty($_POST["usr"])) || (isset($_POST["selectedBooks"]) && !empty($_POST["selectedBooks"])) || (isset($_FILES["pfp"]) && $_FILES["pfp"]["error"] === UPLOAD_ERR_OK))
         {
             if(isset($_POST["usr"]) && !empty($_POST["usr"]))
             {
@@ -1170,6 +1180,27 @@ class BookShelfController {
                     }
                     $result = pg_query_params($this->db, $query, [$id, $r["id"]]);
                 }
+            }
+            if (isset($_FILES["pfp"]) && $_FILES["pfp"]["error"] === UPLOAD_ERR_OK)
+            {
+                //still breaking when uploading other file types
+                if($_FILES["pfp"]["type"] == 'image/jpeg' || $_FILES["pfp"]["type"] == 'image/jpg')
+                {
+                    $type = '.jpg';
+                }
+                else if ($_FILES["pfp"]["type"] == 'image/png')
+                {
+                    $type = '.png';
+                }
+                else
+                {
+                    return $this->editProfile("Please only upload a JPEG or PNG");
+                }
+                $dest = 'pfp_uploads/'.$id.$type;
+                //filenames with spaces do not upload...
+                move_uploaded_file($_FILES["pfp"]["tmp_name"], $dest);
+                $query = "UPDATE bookshelf_users SET profile_pics = $1 WHERE id = $2;";
+                $result = pg_query_params($this->db, $query, [$dest, $id]);
             }
             $this->showProfile();
             return;
@@ -1443,6 +1474,7 @@ class BookShelfController {
         $user_id = $_SESSION['user_id'];
         $following_ids = $this->getFollowingAccounts($user_id);
         $recent_reviews = [];
+        $activity = [];
         foreach($following_ids as $f_id)
         {
             $query = "SELECT u.username, b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
@@ -1452,7 +1484,16 @@ class BookShelfController {
                 WHERE r.user_id = $1 AND r.when_posted > now() - interval '1 week';";
             $result = pg_query_params($this->db, $query, [$f_id]);
             $reviews = pg_fetch_all($result) ?? [];
-            $recent_reviews[] = $reviews;
+
+            $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $profile_pic = pg_fetch_assoc($result);
+            $pfp = $profile_pic['profile_pics'] ?? "default";
+
+            foreach($reviews as $r)
+            {
+                $recent_reviews[] = ["review" => $r, "pfp" => $pfp];
+            }
         }
         return $recent_reviews;
     }

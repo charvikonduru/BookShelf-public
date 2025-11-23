@@ -41,7 +41,11 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         </section>
         <section class="user-info">
             <div class="pfp">
-                <img src="default_profile_pic.png" alt="default profile picture icon">
+                <?php if ($pfp == "default"): ?>
+                    <img src="default_profile_pic.png" alt="default profile picture icon">
+                <?php else: ?>
+                    <img style="border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                <?php endif; ?>
                 <h3><?=$user?></h3>
                 <form action="?command=editProfile" method="post">
                     <button type="submit">edit profile</button>
