@@ -56,9 +56,9 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                                 <tr>
                                     <td>
                                         <?php if ($pfp == "default"): ?>
-                                            <img style="width: 170px; height: auto;" src="default_profile_pic.png" alt="default profile picture icon">
+                                            <img style="width: 150px; height: auto;" src="default_profile_pic.png" alt="default profile picture icon">
                                         <?php else: ?>
-                                            <img style="width: 170x; height: auto; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                                            <img style="width: 150px; height: auto; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
                                         <?php endif; ?>
                                     </td>
                                     <td class="recent-activity-review">

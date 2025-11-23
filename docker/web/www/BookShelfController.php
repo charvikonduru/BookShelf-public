@@ -567,7 +567,17 @@ class BookShelfController {
             $_SESSION["search_name"] = $searched_name;
             $user_id = $_SESSION['user_id'];
             $already_following_ids = $this->getFollowingAccounts($user_id);
-            $profiles = $this->getProfiles($searched_name);
+            $accounts = $this->getProfiles($searched_name);
+            $profiles = [];
+
+            foreach($accounts as $a)
+            {
+                $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+                $result = pg_query_params($this->db, $query, [$a['id']]);
+                $profile_pic = pg_fetch_assoc($result);
+                $pfp = $profile_pic['profile_pics'] ?? "default";
+                $profiles[] = ["profile" => $a, "pfp" => $pfp];
+            }
         }
         include("templates/friends.php");
     }
@@ -622,7 +632,17 @@ class BookShelfController {
 
         }
         $already_following_ids = $this->getFollowingAccounts($user_id);
-        $profiles = $this->getProfiles($_SESSION["search_name"]);
+        $accounts = $this->getProfiles($_SESSION["search_name"]);
+        $profiles = [];
+
+        foreach($accounts as $a)
+        {
+            $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+            $result = pg_query_params($this->db, $query, [$a['id']]);
+            $profile_pic = pg_fetch_assoc($result);
+            $pfp = $profile_pic['profile_pics'] ?? "default";
+            $profiles[] = ["profile" => $a, "pfp" => $pfp];
+        }
 
         if($page == "friendProfile")
         {
@@ -636,7 +656,7 @@ class BookShelfController {
         }
         else if($page == "f_friendList")
         {
-            $f_name = $_POST['friend_name'];
+            $f_name = $_POST['friend_username'];
             if($_POST['list_type'] == "Following")
             {
                 header("".join(["Location: ?command=showFriendFollowing&q=", $f_name]));
@@ -675,10 +695,15 @@ class BookShelfController {
         {
             if(!$searched_name || in_array($f_id, $searched_ids))
             {
+                $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+                $result = pg_query_params($this->db, $query, [$f_id]);
+                $profile_pic = pg_fetch_assoc($result);
+                $pfp = $profile_pic['profile_pics'] ?? "default";
+
                 $query = "SELECT username FROM bookshelf_users u WHERE id = $1;";
                 $result = pg_query_params($this->db, $query, [$f_id]);
                 $friend = pg_fetch_assoc($result);
-                $profiles[] = ["user_id" => $f_id, "username" => $friend["username"]];
+                $profiles[] = ["user_id" => $f_id, "username" => $friend["username"], "pfp" => $pfp];
             }
             
         }
@@ -716,10 +741,15 @@ class BookShelfController {
         {
             if(!$searched_name || in_array($f_id, $searched_ids))
             {
+                $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+                $result = pg_query_params($this->db, $query, [$f_id]);
+                $profile_pic = pg_fetch_assoc($result);
+                $pfp = $profile_pic['profile_pics'] ?? "default";
+
                 $query = "SELECT username FROM bookshelf_users u WHERE id = $1;";
                 $result = pg_query_params($this->db, $query, [$f_id]);
                 $friend = pg_fetch_assoc($result);
-                $f_profiles[] = ["user_id" => $f_id, "username" => $friend["username"]];
+                $f_profiles[] = ["user_id" => $f_id, "username" => $friend["username"], "pfp" => $pfp];
             }
             
         }
@@ -784,7 +814,17 @@ class BookShelfController {
             $friend = pg_fetch_assoc($result);
         }
         $already_following_ids = $this->getFollowingAccounts($user_id);
-        $profiles = $this->getProfiles($_SESSION["search_name"]);
+        $accounts = $this->getProfiles($_SESSION["search_name"]);
+        $profiles = [];
+
+        foreach($accounts as $a)
+        {
+            $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+            $result = pg_query_params($this->db, $query, [$a['id']]);
+            $profile_pic = pg_fetch_assoc($result);
+            $pfp = $profile_pic['profile_pics'] ?? "default";
+            $profiles[] = ["profile" => $a, "pfp" => $pfp];
+        }
 
         if($page == "friendProfile")
         {
@@ -798,7 +838,7 @@ class BookShelfController {
         }
         else if($page == "f_friendList")
         {
-            $f_name = $_POST['friend_name'];
+            $f_name = $_POST['friend_username'];
             if($_POST['list_type'] == "Following")
             {
                 header("".join(["Location: ?command=showFriendFollowing&q=", $f_name]));
