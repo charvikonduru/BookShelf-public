@@ -1,13 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"s>
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc (added add list button functionality, added ability to delete read-lists, added ability to click a read-list and show books inside, added code to display read-list (remove dummy data))">
+        <meta name="author" content="Charvi Konduru - wmd5vb, Simone Steverson - vzg5rc (added add list button functionality, added ability to delete read-lists, added ability to click a read-list and show books inside, added code to display read-list and updated aside to be same as home page (remove dummy data)), updated display so read-lists will have a scroll bar">
         <meta name="title" content="Bookshelf Read List Page">
         <title>BookShelf - read-list</title>
         <link rel="stylesheet" href="styles/main.css">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <style>
+            .col-8 {
+                height: 600px;
+                overflow: auto;
+            }    
+        </style>
     </head>
     <body>
         <section class="banner">
@@ -63,47 +69,46 @@
             </table>
         </section>     
 
-        <section class="explore">
-            <h3>Books you might like!</h3>
-            <hr>
-            <table>
-                <tr>
-                    <td>
-                        <img src="books/beneath_scarlet_sky_sullivan.png" alt="Beneath a Scarlet Sky by Mark Sullivan">
-                        <div class="like">
-                            <button><img src="heart.png" alt="red heart icon"></button>
-                            <p>12</p>
-                        </div>
-                    </td>
-                    <td>
-                        <img src="books/river_is_waiting_lamb.png" alt="River is Waiting by Wally Lamb">
-                        <div class="like">
-                            <button><img src="heart.png" alt="red heart icon"></button>
-                            <p>9</p>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <img src="books/war_and_peace_tolstoy.png" alt="War and Peace by Leo Tolstoy">
-                        <div class="like">
-                            <button><img src="heart.png" alt="red heart icon"></button>
-                            <p>6</p>
-                        </div>
-                    </td>
-                    <td>
-                        <img src="books/mockingbird_lee.png" alt="To Kill a Mockingbird by Harper Lee">
-                        <div class="like">
-                            <button><img src="heart.png" alt="red heart icon"></button>
-                            <p>15</p>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <th colspan="2" scope="row">Explore More</th>
-                </tr>
-            </table>
-        </section>  
+        <section class="aside">
+                <h3>Recommended For You</h3>
+                <hr>
+                <table>
+                    <tr>
+                        <?php if (!empty($recommended_books)): ?>
+                            <?php foreach ($recommended_books as $book): ?>
+                                <td>
+                                    <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                </td>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p>No recommended books currently.</p>
+                        <?php endif; ?>
+                    </tr>
+                    <tr>
+                        <th colspan="3" scope="row">Explore More</th>
+                    </tr>
+                </table>
+
+                <!-- Popular books -->
+                <h3>Popular Books</h3>
+                <hr>
+                <table>
+                    <tr>
+                        <?php if (!empty($popular_books)): ?>
+                            <?php foreach ($popular_books as $book): ?>
+                                <td>
+                                    <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                            </td>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p>No popular books available.</p>
+                        <?php endif; ?>
+                    </tr>
+                    <tr>
+                        <th colspan="3" scope="row">Explore More</th>
+                    </tr>
+                </table>
+            </section>
         <div id="search-results"></div>
         <script>
             $(document).ready(function() { 

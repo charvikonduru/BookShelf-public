@@ -1,17 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<!--
+Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-block-to-extend-to-the-bottom-of-a-page-even-if-it-has-no-c
+-->
+<html lang="en" style="height: 100%;">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Simone Steverson - vzg5rc, wrote html and styling, add total collection count, added add collection button functionality, added ability to delete collections, added ability to click a collection and show books inside, added code to display collections (remove dummy data), added ability to like collections, updated display of others collections">
+        <meta name="author" content="Simone Steverson - vzg5rc, wrote html and styling, add total collection count, added add collection button functionality, added ability to delete collections, added ability to click a collection and show books inside, added code to display collections (remove dummy data), added ability to like collections, updated display of others collections, updated display so collections will have a scroll bar">
         <meta name="author" content="Charvi Konduru - wmd5vb, implemented add/remove book to/from collection functionality">
         <meta name="author" content="Cathy Joseph - hjj2rw, added implementation for displaying others' collections instead of the previous dummy data">
         <meta name="title" content="Bookshelf Collections Page">
         <title>BookShelf - collections</title>
         <link rel="stylesheet" href="styles/main.css">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <style>
+            .collect-section {
+                height: 400px;
+                overflow: auto;
+            }    
+        </style>
     </head>
-    <body>
+    <body style="height: 100%;">
         <section class="banner">
             <div class="logo">
                 <img src="bookshelf_logo.png" alt="a bookshelf with two shelves. books on the top shelf and the bottom shelf divided into two sections: one with a vase and one with more books">
@@ -41,37 +50,39 @@
                 </form>     
             </div>  
             <hr>
-            <table class="collect-table">
-                <tr class="collections">
-                    <?php if (!empty($collection_covers)): ?>
-                        <?php foreach ($collection_covers as $c): ?>
-                            <td class="entry" data-collection-id="<?= $c['id'] ?>"><figure>
-                                 <?php if (!empty($c['cover'])): ?>
-                                    <img src="<?= htmlspecialchars($c['cover']) ?>" alt="Book cover">
-                                <?php endif; ?>
-                                <figcaption>
-                                    <h4><?= htmlspecialchars($c['title']) ?></h4>
-                                    <form action="?command=likeCollection" method="post">
-                                        <div class="like">
-                                            <input type="hidden" name="c_id" value="<?= $c['id'] ?>">
-                                            <input type="hidden" name="returnCommand" value="?command=collection">
-                                            <?php if($likes[$c['id']]['heart'] == "full"): ?>
-                                                <button><img src="heart.png" alt="red heart"></button>
-                                            <?php else: ?>
-                                                <button><img src="empty-heart.png" alt="empty heart"></button>
-                                            <?php endif; ?>
-                                            <p><?=$likes[$c['id']]['likes']?></p>
-                                        </div>
-                                    </form>
-                                </figcaption>
-                            </figure></td>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <p>Add your first collection!</p>
-                    <?php endif; ?>
-                </tr>
-                <tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>
-            </table>
+            <div class="collect-section">
+                <table class="collect-table">
+                    <tr class="collections">
+                        <?php if (!empty($collection_covers)): ?>
+                            <?php foreach ($collection_covers as $c): ?>
+                                <td class="entry" data-collection-id="<?= $c['id'] ?>"><figure>
+                                    <?php if (!empty($c['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($c['cover']) ?>" alt="Book cover">
+                                    <?php endif; ?>
+                                    <figcaption>
+                                        <h4><?= htmlspecialchars($c['title']) ?></h4>
+                                        <form action="?command=likeCollection" method="post">
+                                            <div class="like">
+                                                <input type="hidden" name="c_id" value="<?= $c['id'] ?>">
+                                                <input type="hidden" name="returnCommand" value="?command=collection">
+                                                <?php if($likes[$c['id']]['heart'] == "full"): ?>
+                                                    <button><img src="heart.png" alt="red heart"></button>
+                                                <?php else: ?>
+                                                    <button><img src="empty-heart.png" alt="empty heart"></button>
+                                                <?php endif; ?>
+                                                <p><?=$likes[$c['id']]['likes']?></p>
+                                            </div>
+                                        </form>
+                                    </figcaption>
+                                </figure></td>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <p>Add your first collection!</p>
+                        <?php endif; ?>
+                    </tr>
+                    <tr><th colspan="4" scope="row"><?= isset($total_collect) ? $total_collect : 0 ?> collections</th></tr>
+                </table>
+            </div>
             <hr>
             <div class="currently-reading">
                 <h3>Currently Reading</h3>

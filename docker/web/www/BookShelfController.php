@@ -513,6 +513,11 @@ class BookShelfController {
                 WHERE r.user_id = $1;";
         $result = pg_query_params($this->db, $query, [$f_id]);
         $reviews = pg_fetch_all($result) ?? [];
+
+        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+        $result = pg_query_params($this->db, $query, [$f_id]);
+        $profile_pic = pg_fetch_assoc($result);
+        $pfp = $profile_pic['profile_pics'] ?? "default";
         include("templates/friendProfile.php");
     }
 
@@ -558,6 +563,11 @@ class BookShelfController {
                 $likes[$c] = ["likes" => $this->getTotalLikes($c), "heart" => "empty"];
             }
         }
+
+        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
+        $result = pg_query_params($this->db, $query, [$f_id]);
+        $profile_pic = pg_fetch_assoc($result);
+        $pfp = $profile_pic['profile_pics'] ?? "default";
         include ("templates/friendProfile.php");
     }
 
@@ -864,6 +874,31 @@ class BookShelfController {
                 ORDER BY r.id, b.id; ";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $lists = pg_fetch_all($result) ?: [];
+
+        // query for recommended books (top 3 only)
+        $query = "SELECT b.id, b.title, b.author, b.cover
+            FROM bookshelf_books b
+            WHERE b.id NOT IN (
+                SELECT book_id FROM bookshelf_user_profile WHERE user_id = $1
+            )
+            ORDER BY b.average_rating DESC
+            LIMIT 3; ";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $recommended_books = pg_fetch_all($result) ?: [];
+
+        // query for popular books
+        $query = "SELECT b.id, b.title, b.author, b.cover
+            FROM bookshelf_books b
+            JOIN bookshelf_collection_books cb ON cb.book_id = b.id
+            JOIN bookshelf_collections c ON cb.collection_id = c.id
+            JOIN bookshelf_likes l ON l.collection_id = c.id
+            JOIN bookshelf_likes_list ll ON l.id = ll.likes_id
+            GROUP BY b.id
+            ORDER BY COUNT(ll.user_id) DESC
+            LIMIT 3;
+        ";
+        $result = pg_query_params($this->db, $query, []);
+        $popular_books = pg_fetch_all($result) ?: [];
 
         include("templates/read-list.php");
     }
