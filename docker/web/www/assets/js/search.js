@@ -23,14 +23,14 @@ document.addEventListener('DOMContentLoaded', function() {
             resultsDiv.innerHTML = '';
             if (!data.logged_in) {
                 //for server
-                //window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=login";
-                window.location.href = window.location.origin + "/index.php?command=login";
+                window.location.href = window.location.origin + "/hjj2rw/BookShelf/index.php?command=login";
+                //window.location.href = window.location.origin + "/index.php?command=login";
                 return;
             }
             else {
                 //for server
-                //window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=searchInfo";
-                window.location.href = window.location.origin + "/index.php?command=searchInfo";
+                window.location.href = window.location.origin + "/hjj2rw/BookShelf/index.php?command=searchInfo";
+                //window.location.href = window.location.origin + "/index.php?command=searchInfo";
             }
         })
         .catch(err => {
