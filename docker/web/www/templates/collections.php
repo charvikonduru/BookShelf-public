@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Simone Steverson - vzg5rc, wrote html and styling, add total collection count, added add collection button functionality, added ability to delete collections, added ability to click a collection and show books inside, added code to display collections (remove dummy data), added ability to like collections, updated display of others collections">
         <meta name="author" content="Charvi Konduru - wmd5vb, implemented add/remove book to/from collection functionality">
-        <meta name="author" content="Cathy Joseph - hjj2rw, added implementation for using objects for displaying others' collections instead of the previous dummy data">
+        <meta name="author" content="Cathy Joseph - hjj2rw, added implementation for displaying others' collections instead of the previous dummy data">
         <meta name="title" content="Bookshelf Collections Page">
         <title>BookShelf - collections</title>
         <link rel="stylesheet" href="styles/main.css">
@@ -100,7 +100,7 @@
         <section class="explore" style="height: 100%;">
             <h3>Explore Others' Collections</h3>
             <hr>
-            <table class="collect-table">
+            <table class="collect-table" id="explore-table">
                 <?php if (!empty($other_collections)): ?>
                     <?php foreach ($other_collections as $o): ?>
                         <tr class="collections">    
@@ -138,6 +138,13 @@
                 $("tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
                     window.location.href = window.location.origin + "/index.php?command=showCollectionBooks&q=" + id;
+                    return;
+                });
+            });
+            $(document).ready(function() { 
+                $("#explore-table tr.collections").on("click", "td.entry", function() {
+                    const id = $(this).data('collection-id');
+                    window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
                     return;
                 });
             });

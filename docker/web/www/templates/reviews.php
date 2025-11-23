@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="styles/main.css">
     <style>
         .star {
-            width: 50px;
+            width: 30px;
             height: auto;
         }
     </style>

@@ -7,6 +7,7 @@
         <meta name="title" content="Bookshelf Other Profile Page">
         <title>BookShelf - profile</title>
         <link rel="stylesheet" href="styles/main.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <style>
             .remove {
                 background: transparent;
@@ -58,8 +59,8 @@
             </div>
             <div>
                 <div class="stats">
-                    <h3><?=$total_followers?> followers</h3>
-                    <h3><?=$total_following?> following</h3>
+                    <h3 data-name=<?=$friend_username?> class="followers"><?=$total_followers?> followers</h3>
+                    <h3 data-name=<?=$friend_username?> class="following"><?=$total_following?> following</h3>
                     <h3><?=$total_read?> books read</h3>
                 </div>
             </div>
@@ -87,38 +88,125 @@
                 </table>
             </section>
             <section class="col-7">
-                <div style="display: flex;">
-                    <h3>Recent Reads</h3>
-                    <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
-                    <h3 style="float: left;"><a style="float: left; text-decoration: none; color: black;" href=<?=("".join(["?command=showFriendCollections&q=", $friend_username]))?>>Collections</a></h3>
-                </div>
-                <hr>
-                <table class="recent-reads-table">
-                    <tr>
-                        <?php if (!empty($recent_reads)): ?>
-                            <?php foreach ($recent_reads as $book): ?>                        
-                                <th scope="col">
+                <?php if($type == "Reviews"): ?>
+                    <div style="display: flex;">
+                        <h3><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $friend_username]))?>>Recent Reads</a></h3>
+                        <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
+                        <h3 style="float: left;"><a style="float: left; text-decoration: none; color: black;" href=<?=("".join(["?command=showFriendCollections&q=", $friend_username]))?>>Collections</a></h3>
+                        <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
+                        <h3 style="float: left;">Reviews</h3>
+                    </div>
+                    <hr>
+                    <table class="collect-table" id="collect-table">
+                        <th scope="col">
+                            <?php if (!empty($reviews)): ?>
+                                <?php foreach ($reviews as $r): ?>
                                     <div>
-                                        <?php if (!empty($book['cover'])): ?>
-                                            <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                        <?php if (!empty($r['cover'])): ?>
+                                            <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
                                         <?php endif; ?>
-                                        <h4><?= htmlspecialchars($book['title']) ?></h4>
-                                        <p>By <?= htmlspecialchars($book['author']) ?></p>
-                                    
-                                        <form action="?command=removeRead" method="post">
-                                            <input type="hidden" name="type" value="Recent Reads">
-                                            <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
-                                            <button id="remove" type="submit">x</button>
-                                        </form>
+                                        <h4><?= htmlspecialchars($r['title']) ?></h4>
+                                        <p>By <?= htmlspecialchars($r['author']) ?></p>
+                                        <h4><?= htmlspecialchars($r['review_title']) ?></h4>
+                                        <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
+                                            <?php if($total_stars <= $r['stars'] ): ?>
+                                                <img class="star" style="width: 30px; height: auto;" src="selected-single-star.png" alt="selected star">
+                                            <?php else: ?>
+                                                <img class="star" style="width: 30px; height: auto;" src="unselected-single-star.png" alt="unselected star">
+                                            <?php endif; ?>
+                                        <?php endfor; ?>
+                                        <p><?= htmlspecialchars($r['comment']) ?></p>
                                     </div>
-                                </th>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tr>
-                </table>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </th>
+                    </table>
+                <?php elseif ($type == "Collection"): ?>
+                    <div style="display: flex;">
+                        <h3><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $friend_username]))?>>Recent Reads</a></h3>
+                        <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
+                        <h3 style="float: left;">Collections</h3>
+                        <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
+                        <h3><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=showFriendReviews&q=", $friend_username]))?>>Reviews</a></h3>
+                    </div>
+                    <hr>
+                    <table class="collect-table" id="collect-table">
+                        <tr class="collections">
+                            <?php if (!empty($collection_covers)): ?>
+                                <?php foreach ($collection_covers as $c): ?>
+                                    <td class="entry" data-collection-id="<?= $c['id'] ?>"><figure>
+                                        <?php if (!empty($c['cover'])): ?>
+                                            <img src="<?= htmlspecialchars($c['cover']) ?>" alt="Book cover">
+                                        <?php endif; ?>
+                                        <figcaption>
+                                            <h4><?= htmlspecialchars($c['title']) ?></h4>
+                                            <form action="?command=likeCollection" method="post">
+                                                <div class="like">
+                                                    <input type="hidden" name="c_id" value="<?= $c['id'] ?>">
+                                                    <input type="hidden" name="returnCommand" value="<?=("".join(["?command=showFriendCollections&q=", $friend_username]))?>">
+                                                    <?php if($likes[$c['id']]['heart'] == "full"): ?>
+                                                        <button><img src="heart.png" alt="red heart"></button>
+                                                    <?php else: ?>
+                                                        <button><img src="empty-heart.png" alt="empty heart"></button>
+                                                    <?php endif; ?>
+                                                    <p><?=$likes[$c['id']]['likes']?></p>
+                                                </div>
+                                            </form>
+                                        </figcaption>
+                                    </figure></td>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tr>
+                    </table>
+                <?php else: ?>
+                    <div style="display: flex;">
+                        <h3>Recent Reads</h3>
+                        <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
+                        <h3 style="float: left;"><a style="float: left; text-decoration: none; color: black;" href=<?=("".join(["?command=showFriendCollections&q=", $friend_username]))?>>Collections</a></h3>
+                        <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
+                        <h3><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=showFriendReviews&q=", $friend_username]))?>>Reviews</a></h3>
+                    </div>
+                    <hr>
+                    <table class="recent-reads-table">
+                        <tr>
+                            <?php if (!empty($recent_reads)): ?>
+                                <?php foreach ($recent_reads as $book): ?>                        
+                                    <th scope="col">
+                                        <div>
+                                            <?php if (!empty($book['cover'])): ?>
+                                                <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                            <?php endif; ?>
+                                            <h4><?= htmlspecialchars($book['title']) ?></h4>
+                                            <p>By <?= htmlspecialchars($book['author']) ?></p>
+                                        </div>
+                                    </th>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tr>
+                    </table>
+                <?php endif; ?>
             </section>
         </section>
         <div id="search-results"></div>
+        <script>
+            $(document).ready(function() { 
+                $(".stats").on("click", ".following", function() {
+                    const name = $(this).data('name');
+                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowing&q=" + name;
+                    return;
+                });
+                $(".stats").on("click", ".followers", function() {
+                    const name = $(this).data('name');
+                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowers&q=" + name;
+                    return;
+                });
+                $("#collect-table tr.collections").on("click", "td.entry", function() {
+                    const id = $(this).data('collection-id');
+                    window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
+                    return;
+                });
+            });
+        </script>
         <script src="assets/js/search.js"></script>    
     </body>
 </html>

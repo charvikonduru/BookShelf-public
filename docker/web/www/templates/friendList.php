@@ -34,14 +34,14 @@
             <section class="login-form">
                 <h2><?=$list_type?> List</h2> 
                 <div class="container">                
-                    <div class="input-row" style="display: flex; justify-content: center; align-items: center;">  
-                        <form action=<?=("".join(["?command=showFriendList&q=", $list_type]))?> method="post" style="display: flex; align-items: center; justify-content: center; width: 80%;">      
-                            <input type="text" name="friend_name" placeholder="Search for a username">
-                            <button style="background-color: transparent; border: none; cursor: pointer;" type="submit"><img style="width: 25px; height: auto;" src="search_icon.png" alt="magnifying glass search icon"></button>
-                        </form>
-                    </div>
-                    <?php if (!empty($profiles)): ?>
-                        <?php foreach ($profiles as $p): ?>            
+                    <?php if ($who == "user" && !empty($profiles)): ?>
+                        <?php foreach ($profiles as $p): ?>  
+                            <div class="input-row" style="display: flex; justify-content: center; align-items: center;">  
+                                <form action=<?=("".join(["?command=showFriendList&q=", $list_type]))?> method="post" style="display: flex; align-items: center; justify-content: center; width: 80%;">      
+                                    <input type="text" name="friend_name" placeholder="Search for a username">
+                                    <button style="background-color: transparent; border: none; cursor: pointer;" type="submit"><img style="width: 25px; height: auto;" src="search_icon.png" alt="magnifying glass search icon"></button>
+                                </form>
+                            </div>          
                             <div style="display: flex; align-items: center;">
                                 <!-- add profile picture when made available -->
                                 <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
@@ -55,6 +55,34 @@
                                     <form action="?command=unfollowFriend" method="post">
                                         <input type="hidden" name="friend_id" value="<?=$p['user_id']?>">
                                         <input type="hidden" name="page" value="friendList">
+                                        <button style="background: transparent; display: inline; color: blue; margin-left: 10px; border-radius: 10px;" id="unfollow" type="submit">following</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php elseif ($who == "friend" && !empty($f_profiles)): ?>
+                        <?php foreach ($f_profiles as $p): ?>            
+                            <div style="display: flex; align-items: center;">
+                                <!-- add profile picture when made available -->
+                                <?php if ($user_id == $p['user_id']): ?>
+                                    <p><a style="text-decoration: none; color: black;" href=<?="?command=profile"?>><?= htmlspecialchars($p['username']) ?></a></p>
+                                <?php else: ?>
+                                    <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
+                                <?php endif; ?>
+                                <?php if (!in_array($p['user_id'], $following_ids) && $user_id != $p['user_id']): ?>
+                                    <form action="?command=followFriend" method="post">
+                                        <input type="hidden" name="friend_id" value="<?=$p['user_id']?>">
+                                        <input type="hidden" name="friend_name" value=<?=$friend_username?>>
+                                        <input type="hidden" name="list_type" value=<?=$list_type?>>
+                                        <input type="hidden" name="page" value="f_friendList">
+                                        <button style="margin-left: 10px; border-radius: 10px;" id="follow" type="submit">follow</button>
+                                    </form>
+                                <?php elseif ($user_id != $p['user_id']): ?>
+                                    <form action="?command=unfollowFriend" method="post">
+                                        <input type="hidden" name="friend_id" value="<?=$p['user_id']?>">
+                                        <input type="hidden" name="friend_name" value=<?=$friend_username?>>
+                                        <input type="hidden" name="list_type" value=<?=$list_type?>>
+                                        <input type="hidden" name="page" value="f_friendList">
                                         <button style="background: transparent; display: inline; color: blue; margin-left: 10px; border-radius: 10px;" id="unfollow" type="submit">following</button>
                                     </form>
                                 <?php endif; ?>

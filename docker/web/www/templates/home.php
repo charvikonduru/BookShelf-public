@@ -58,14 +58,13 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                                         <td class="recent-activity-review">
                                             <div>
                                                 <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", htmlspecialchars($r['username'])]))?>><b><?= htmlspecialchars($r['username']) ?></b></a> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p>
-                                                <!-- <p><b><?= htmlspecialchars($r['username']) ?></b> read <?= htmlspecialchars($r['title']) ?> by <?= htmlspecialchars($r['author']) ?></p> -->
                                                 <p><b><?= htmlspecialchars($r['review_title']) ?></b></p>
                                                 <div class="ratings">
                                                     <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
                                                         <?php if($total_stars <= $r['stars'] ): ?>
-                                                            <img style="width: 50px; height: auto; padding: 3px;" class="star" src="selected-single-star.png" alt="selected star">
+                                                            <img style="width: 30px; height: auto; padding: 3px;" class="star" src="selected-single-star.png" alt="selected star">
                                                         <?php else: ?>
-                                                            <img style="width: 50px; height: auto; padding: 3px;" class="star" src="unselected-single-star.png" alt="unselected star">
+                                                            <img style="width: 30px; height: auto; padding: 3px;" class="star" src="unselected-single-star.png" alt="unselected star">
                                                         <?php endif; ?>
                                                     <?php endfor; ?>
                                                 </div>
