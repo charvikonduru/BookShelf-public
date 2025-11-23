@@ -125,11 +125,11 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         <script>
             $(document).ready(function() { 
                 $(".stats").on("click", ".following", function() {
-                    window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Following";
+                    window.location.href = window.location.href = "?command=showFriendList&q=Following";
                     return;
                 });
                 $(".stats").on("click", ".followers", function() {
-                    window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Followers";
+                    window.location.href = window.location.href = "?command=showFriendList&q=Followers";
                     return;
                 });
             });
