@@ -1251,7 +1251,11 @@ class BookShelfController {
         $result = pg_query_params($this->db, $query, [$user_id]);
         $profile_pic = pg_fetch_assoc($result);
         $pfp_type = $profile_pic['pfp_type'];
-        return "".join(['data:', $pfp_type, ';base64,', base64_encode(pg_unescape_bytea($profile_pic['profile_pics']))]) ?? "default";
+        if(!isset($profile_pic['profile_pics']))
+        {
+            return "default";
+        }
+        return "".join(['data:', $pfp_type, ';base64,', base64_encode(pg_unescape_bytea($profile_pic['profile_pics']))]);
     }
 
     public function getTotalBooksRead($user_id)
