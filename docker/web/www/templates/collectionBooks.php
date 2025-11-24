@@ -55,12 +55,14 @@
                                 <?php endif; ?>
                                 <h4><?= htmlspecialchars($b['book_title']) ?></h4>
                                 <p>By <?= htmlspecialchars($b['author']) ?></p>
-                                <form action="?command=removeRead" method="post">
-                                    <input type="hidden" name="type" value="<?=$type?>">
-                                    <input type="hidden" name="list_id" value="<?=$b['id']?>">
-                                    <input type="hidden" name="book_id" value="<?= $b['book_id'] ?>">
-                                    <button id="remove" type="submit">x</button>
-                                </form>
+                                <?php if ($who == "user"): ?>
+                                    <form action="?command=removeRead" method="post">
+                                        <input type="hidden" name="type" value="<?=$type?>">
+                                        <input type="hidden" name="list_id" value="<?=$b['id']?>">
+                                        <input type="hidden" name="book_id" value="<?= $b['book_id'] ?>">
+                                        <button id="remove" type="submit">x</button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
                         </th>
                     <?php endforeach; ?>
