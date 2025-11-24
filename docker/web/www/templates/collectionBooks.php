@@ -34,11 +34,13 @@
     <main>
         <div class="reviews-header">
             <h3><?=$type?>: <?= htmlspecialchars($collection_books[0]['collection_title'])?></h3>
-            <form action="?command=addBook" method="post">
-                <input type="hidden" value="<?=$type?>" name="add_type">
-                <input type="hidden" value="<?= htmlspecialchars($collection_books[0]['collection_title'])?>" name="title">
-                <button type="submit">add more books</button>
-            </form>
+            <?php if ($who != "friend") ?>
+                <form action="?command=addBook" method="post">
+                    <input type="hidden" value="<?=$type?>" name="add_type">
+                    <input type="hidden" value="<?= htmlspecialchars($collection_books[0]['collection_title'])?>" name="title">
+                    <button type="submit">add more books</button>
+                </form>
+            <?php endif; ?>
         </div>
         <hr>
 
@@ -68,11 +70,13 @@
             </tr>
         </table>
         <hr>
-        <form action="?command=deleteData" method="post">
-            <input type="hidden" value="<?=$type?>" name="add_type">
-            <input type="hidden" value="<?= $collection_books[0]['id']?>" name="c_id">
-            <button style="background-color: red;" type="submit">delete entire <?=$type?></button>
-        </form>
+        <?php if ($who != "friend") ?>
+            <form action="?command=deleteData" method="post">
+                <input type="hidden" value="<?=$type?>" name="add_type">
+                <input type="hidden" value="<?= $collection_books[0]['id']?>" name="c_id">
+                <button style="background-color: red;" type="submit">delete entire <?=$type?></button>
+            </form>
+        <?php endif; ?>
     </main>
     <div id="search-results"></div>
     <script src="assets/js/search.js"></script>  

@@ -393,6 +393,7 @@ class BookShelfController {
 
     public function showFriendCollectionBooks()
     {
+        $who = "friend";
         $c_id = trim($_GET['q'] ?? '');
         $query = "SELECT u.id FROM bookshelf_users u JOIN bookshelf_collections c ON u.id = c.user_id WHERE c.id = $1;";
         $result = pg_query_params($this->db, $query, [$c_id]);
