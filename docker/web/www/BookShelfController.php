@@ -1,5 +1,5 @@
 <?php
-// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc, https://www.darklaunch.com/php-file-upload-error-codes-upload-err-ok.html, https://html.form.guide/php-form/html5-input-type-file/, https://techlister.com/php/check-if-the-uploaded-file-is-an-image-in-php/
+// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc, https://www.darklaunch.com/php-file-upload-error-codes-upload-err-ok.html, https://html.form.guide/php-form/html5-input-type-file/, https://techlister.com/php/check-if-the-uploaded-file-is-an-image-in-php/, https://stackoverflow.com/questions/37523456/display-image-with-base64-string-from-postgresql, https://stackoverflow.com/questions/48940583/how-to-convert-the-postgresql-bytea-value-into-data-url-value-using-php, https://www.base64-image.de/tutorial 
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging, implemented getting Others' Collections in showCollections()
 //Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented friendCollections(), implemented friendCollectionBooks(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, implemented showFriendReviews(), implemented showFriendFriends(), added profile picture functionality, debugging and troubleshooting
@@ -447,11 +447,7 @@ class BookShelfController {
                 WHERE p.user_id = $1 AND favorited = TRUE;";
         $result = pg_query_params($this->db, $query, [$user_id]);
         $favorited = pg_fetch_all($result) ?? [];
-
-        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-        $result = pg_query_params($this->db, $query, [$user_id]);
-        $profile_pic = pg_fetch_assoc($result);
-        $pfp = $profile_pic['profile_pics'] ?? "default";
+        $pfp = $this->getPFP($user_id);
         include("templates/profile.php");
     }
 
@@ -480,11 +476,7 @@ class BookShelfController {
         $result = pg_query_params($this->db, $query, [$f_id]);
         $favorited = pg_fetch_all($result) ?? [];
         $already_following_ids = $this->getFollowingAccounts($user_id);
-
-        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $profile_pic = pg_fetch_assoc($result);
-        $pfp = $profile_pic['profile_pics'] ?? "default";
+        $pfp = $this->getPFP($f_id);
         include("templates/friendProfile.php");
     }
 
@@ -513,11 +505,7 @@ class BookShelfController {
                 WHERE r.user_id = $1;";
         $result = pg_query_params($this->db, $query, [$f_id]);
         $reviews = pg_fetch_all($result) ?? [];
-
-        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $profile_pic = pg_fetch_assoc($result);
-        $pfp = $profile_pic['profile_pics'] ?? "default";
+        $pfp = $this->getPFP($f_id);
         include("templates/friendProfile.php");
     }
 
@@ -564,10 +552,7 @@ class BookShelfController {
             }
         }
 
-        $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $profile_pic = pg_fetch_assoc($result);
-        $pfp = $profile_pic['profile_pics'] ?? "default";
+        $pfp = $this->getPFP($f_id);
         include ("templates/friendProfile.php");
     }
 
@@ -582,10 +567,7 @@ class BookShelfController {
 
             foreach($accounts as $a)
             {
-                $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-                $result = pg_query_params($this->db, $query, [$a['id']]);
-                $profile_pic = pg_fetch_assoc($result);
-                $pfp = $profile_pic['profile_pics'] ?? "default";
+                $pfp = $this->getPFP($a['id']);
                 $profiles[] = ["profile" => $a, "pfp" => $pfp];
             }
         }
@@ -647,10 +629,7 @@ class BookShelfController {
 
         foreach($accounts as $a)
         {
-            $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-            $result = pg_query_params($this->db, $query, [$a['id']]);
-            $profile_pic = pg_fetch_assoc($result);
-            $pfp = $profile_pic['profile_pics'] ?? "default";
+            $pfp = $this->getPFP($a['id']);
             $profiles[] = ["profile" => $a, "pfp" => $pfp];
         }
 
@@ -705,11 +684,7 @@ class BookShelfController {
         {
             if(!$searched_name || in_array($f_id, $searched_ids))
             {
-                $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-                $result = pg_query_params($this->db, $query, [$f_id]);
-                $profile_pic = pg_fetch_assoc($result);
-                $pfp = $profile_pic['profile_pics'] ?? "default";
-
+                $pfp = $this->getPFP($f_id);
                 $query = "SELECT username FROM bookshelf_users u WHERE id = $1;";
                 $result = pg_query_params($this->db, $query, [$f_id]);
                 $friend = pg_fetch_assoc($result);
@@ -751,11 +726,7 @@ class BookShelfController {
         {
             if(!$searched_name || in_array($f_id, $searched_ids))
             {
-                $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-                $result = pg_query_params($this->db, $query, [$f_id]);
-                $profile_pic = pg_fetch_assoc($result);
-                $pfp = $profile_pic['profile_pics'] ?? "default";
-
+                $pfp = $this->getPFP($f_id);
                 $query = "SELECT username FROM bookshelf_users u WHERE id = $1;";
                 $result = pg_query_params($this->db, $query, [$f_id]);
                 $friend = pg_fetch_assoc($result);
@@ -829,10 +800,7 @@ class BookShelfController {
 
         foreach($accounts as $a)
         {
-            $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-            $result = pg_query_params($this->db, $query, [$a['id']]);
-            $profile_pic = pg_fetch_assoc($result);
-            $pfp = $profile_pic['profile_pics'] ?? "default";
+            $pfp = $this->getPFP($a['id']);
             $profiles[] = ["profile" => $a, "pfp" => $pfp];
         }
 
@@ -1259,24 +1227,17 @@ class BookShelfController {
             if (isset($_FILES["pfp"]) && $_FILES["pfp"]["error"] === UPLOAD_ERR_OK)
             {
                 //still breaking when uploading other file types
-                if($_FILES["pfp"]["type"] == 'image/jpeg' || $_FILES["pfp"]["type"] == 'image/jpg')
-                {
-                    $type = '.jpg';
-                }
-                else if ($_FILES["pfp"]["type"] == 'image/png')
-                {
-                    $type = '.png';
-                }
-                else
+                if($_FILES["pfp"]["type"] != 'image/jpeg' && $_FILES["pfp"]["type"] != 'image/jpg' && $_FILES["pfp"]["type"] != 'image/png')
                 {
                     return $this->editProfile("Please only upload a JPEG or PNG");
                 }
-                $dest = 'pfp_uploads/'.$id.$type;
-                //filenames with spaces do not upload...
-                move_uploaded_file($_FILES["pfp"]["tmp_name"], $dest);
-                $query = "UPDATE bookshelf_users SET profile_pics = $1 WHERE id = $2;";
-                $result = pg_query_params($this->db, $query, [$dest, $id]);
+                $pfp_data = file_get_contents($_FILES['pfp']['tmp_name']);
+                $pfp_escaped = pg_escape_bytea($this->db, $pfp_data);
+
+                $query = "UPDATE bookshelf_users SET profile_pics = $1, pfp_type = $2 WHERE id = $3;";
+                $result = pg_query_params($this->db, $query, [$pfp_escaped, $_FILES["pfp"]["type"], $id]);
             }
+
             $this->showProfile();
             return;
         }
@@ -1284,6 +1245,14 @@ class BookShelfController {
         include("templates/editProfile.php");
     }
 
+    public function getPFP($user_id)
+    {
+        $query = "SELECT profile_pics, pfp_type FROM bookshelf_users WHERE id = $1;";
+        $result = pg_query_params($this->db, $query, [$user_id]);
+        $profile_pic = pg_fetch_assoc($result);
+        $pfp_type = $profile_pic['pfp_type'];
+        return "".join(['data:', $pfp_type, ';base64,', base64_encode(pg_unescape_bytea($profile_pic['profile_pics']))]) ?? "default";
+    }
 
     public function getTotalBooksRead($user_id)
     {
@@ -1559,11 +1528,7 @@ class BookShelfController {
                 WHERE r.user_id = $1 AND r.when_posted > now() - interval '1 week';";
             $result = pg_query_params($this->db, $query, [$f_id]);
             $reviews = pg_fetch_all($result) ?? [];
-
-            $query = "SELECT profile_pics FROM bookshelf_users WHERE id = $1;";
-            $result = pg_query_params($this->db, $query, [$f_id]);
-            $profile_pic = pg_fetch_assoc($result);
-            $pfp = $profile_pic['profile_pics'] ?? "default";
+            $pfp = $this->getPFP($f_id);
 
             foreach($reviews as $r)
             {

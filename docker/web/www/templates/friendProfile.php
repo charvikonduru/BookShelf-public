@@ -47,7 +47,7 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                 <?php if ($pfp == "default"): ?>
                     <img src="default_profile_pic.png" alt="default profile picture icon">
                 <?php else: ?>
-                    <img style="width: 100px; height: auto; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                    <img style="width: 100px; height: 100px; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
                 <?php endif; ?>
                 <h3><?=$friend_username?></h3>
                 <?php if (in_array($f_id, $already_following_ids)): ?>

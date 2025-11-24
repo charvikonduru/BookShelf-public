@@ -55,9 +55,9 @@
                             <?php $pfp = $p['pfp']; ?>         
                             <div style="display: flex; align-items: center;">
                                 <?php if ($pfp == "default"): ?>
-                                    <img style="width: 50px; height: auto; border-radius: 50%;" src="default_profile_pic.png" alt="default profile picture icon">
+                                    <img style="width: 50px; height: 50px; border-radius: 50%;" src="default_profile_pic.png" alt="default profile picture icon">
                                 <?php else: ?>
-                                    <img style="width: 50px; height: auto; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                                    <img style="width: 50px; height: 50px; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
                                 <?php endif; ?>
                                 <p><a style="text-decoration: none; color: black;" href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
                                 <?php if ($list_type == "Followers" && !in_array($p['user_id'], $following_ids)): ?>
@@ -80,9 +80,9 @@
                             <?php $pfp = $p['pfp']; ?>         
                             <div style="display: flex; align-items: center;">
                                 <?php if ($pfp == "default"): ?>
-                                    <img style="width: 50px; height: auto; border-radius: 50%;" src="default_profile_pic.png" alt="default profile picture icon">
+                                    <img style="width: 50px; height: 50px; border-radius: 50%;" src="default_profile_pic.png" alt="default profile picture icon">
                                 <?php else: ?>
-                                    <img style="width: 50px; height: auto; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                                    <img style="width: 50px; height: 50px; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
                                 <?php endif; ?>
                                 <?php if ($user_id == $p['user_id']): ?>
                                     <p><a style="text-decoration: none; color: black;" href=<?="?command=profile"?>><?= htmlspecialchars($p['username']) ?></a></p>

@@ -46,9 +46,9 @@
                             <?php $pfp = $profile_found['pfp']; $p= $profile_found['profile']; ?>           
                             <div style="display: flex; align-items: center;">
                                 <?php if ($pfp == "default"): ?>
-                                    <img style="width: 50px; height: auto;" src="default_profile_pic.png" alt="default profile picture icon">
+                                    <img style="width: 50px; height: 50px;" src="default_profile_pic.png" alt="default profile picture icon">
                                 <?php else: ?>
-                                    <img style="width: 50px; height: auto; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
+                                    <img style="width: 50px; height: 50px; border-radius: 50%;" src=<?=$pfp?> alt="user uploaded profile picture">
                                 <?php endif; ?>
                                 <p><a style="text-decoration: none; color: black; padding-left: 10px;" href=<?=("".join(["?command=friendProfile&q=", $p['username']]))?>><?= htmlspecialchars($p['username']) ?></a></p>
                                 <?php if (in_array($p['id'], $already_following_ids) && $user_id != $p['id']): ?>
