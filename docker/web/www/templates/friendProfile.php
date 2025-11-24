@@ -199,17 +199,26 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
             $(document).ready(function() { 
                 $(".stats").on("click", ".following", function() {
                     const name = $(this).data('name');
-                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowing&q=" + name;
+                    //for server
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowing&q=" + name;
+                    //for local
+                    // window.location.href = window.location.origin + "/index.php?command=showFriendFollowing&q=" + name;
                     return;
                 });
                 $(".stats").on("click", ".followers", function() {
                     const name = $(this).data('name');
-                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowers&q=" + name;
+                    //for server
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowers&q=" + name;
+                    //for local
+                    // window.location.href = window.location.origin + "/index.php?command=showFriendFollowers&q=" + name;
                     return;
                 });
                 $("#collect-table tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
-                    window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
+                    //for server
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
+                    //for local
+                    // window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
                     return;
                 });
             });

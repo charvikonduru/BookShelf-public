@@ -148,14 +148,20 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
             $(document).ready(function() { 
                 $("tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
-                    window.location.href = window.location.origin + "/index.php?command=showCollectionBooks&q=" + id;
+                    //for server
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showCollectionBooks&q=" + id;
+                    //for local
+                    // window.location.href = window.location.origin + "/index.php?command=showCollectionBooks&q=" + id;
                     return;
                 });
             });
             $(document).ready(function() { 
                 $("#explore-table tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
-                    window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
+                    //for server
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
+                    //for local
+                    // window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
                     return;
                 });
             });

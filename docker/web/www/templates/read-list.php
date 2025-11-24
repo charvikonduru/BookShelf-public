@@ -114,7 +114,10 @@
             $(document).ready(function() { 
                 $("tr.lists").on("click", "td.entry", function() {
                     const id = $(this).data('list-id');
-                    window.location.href = window.location.origin + "/index.php?command=showListBooks&q=" + id;
+                    //for server
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showListBooks&q=" + id;
+                    //for local
+                    // window.location.href = window.location.origin + "/index.php?command=showListBooks&q=" + id;
                     return;
                 });
             });
