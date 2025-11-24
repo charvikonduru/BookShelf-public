@@ -376,6 +376,7 @@ class BookShelfController {
     }
 
     public function showCollectionBooks() {
+        $who = "user";
         $user_id = $_SESSION['user_id'];
         $c_id = trim($_GET['q'] ?? '');
         $type = "Collection";

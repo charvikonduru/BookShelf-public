@@ -34,7 +34,7 @@
     <main>
         <div class="reviews-header">
             <h3><?=$type?>: <?= htmlspecialchars($collection_books[0]['collection_title'])?></h3>
-            <?php if ($who != "friend") ?>
+            <?php if ($who == "user"): ?>
                 <form action="?command=addBook" method="post">
                     <input type="hidden" value="<?=$type?>" name="add_type">
                     <input type="hidden" value="<?= htmlspecialchars($collection_books[0]['collection_title'])?>" name="title">
@@ -70,7 +70,7 @@
             </tr>
         </table>
         <hr>
-        <?php if ($who != "friend") ?>
+        <?php if ($who == "user"): ?>
             <form action="?command=deleteData" method="post">
                 <input type="hidden" value="<?=$type?>" name="add_type">
                 <input type="hidden" value="<?= $collection_books[0]['id']?>" name="c_id">
