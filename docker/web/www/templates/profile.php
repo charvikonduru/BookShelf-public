@@ -125,6 +125,7 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         <script>
             $(document).ready(function() { 
                 $(".stats").on("click", ".following", function() {
+<<<<<<< HEAD
                     //for server
                     window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendList&q=Following";
                     //for local
@@ -136,6 +137,13 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                     window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendList&q=Followers";
                     //for local
                     // window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Followers";
+=======
+                    window.location.href = window.location.origin + "/hjj2rw/Bookshelf/index.php?command=showFriendList&q=Following";
+                    return;
+                });
+                $(".stats").on("click", ".followers", function() {
+                    window.location.href = window.location.origin + "/hjj2rw/Bookshelf/index.php?command=showFriendList&q=Followers";
+>>>>>>> f4c9a0c58cd0ca78385ee24e299179e96f4fa44d
                     return;
                 });
             });

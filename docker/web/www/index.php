@@ -25,7 +25,7 @@
         <title>BookShelf - page</title>
         <link rel="stylesheet" href="styles/main.css">
         <!--
-        Link to working version: https://cs4640.cs.virginia.edu/vzg5rc/BookShelf/index.php
+        Link to working version: https://cs4640.cs.virginia.edu/hjj2rw/Bookshelf/index.php
         -->
     </head>
 </html>
