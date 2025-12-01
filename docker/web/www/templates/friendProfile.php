@@ -101,7 +101,7 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                         <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
                         <h3 style="float: left;"><a style="float: left; text-decoration: none; color: black;" title="Friend's Collections" href=<?=("".join(["?command=showFriendCollections&q=", $friend_username]))?>>Collections</a></h3>
                         <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
-                        <h3 style="float: left;">Reviews</h3>
+                        <h3 style="float: left;"><u>Reviews</u></h3>
                     </div>
                     <hr>
                     <table class="collect-table" id="collect-table">
@@ -132,7 +132,7 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                     <div style="display: flex;">
                         <h3><a style="text-decoration: none; color: black;" title="Friend's Recent Reads" href=<?=("".join(["?command=friendProfile&q=", $friend_username]))?>>Recent Reads</a></h3>
                         <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
-                        <h3 style="float: left;">Collections</h3>
+                        <h3 style="float: left;"><u>Collections</u></h3>
                         <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
                         <h3><a style="text-decoration: none; color: black;" title="Friend's Reviews" href=<?=("".join(["?command=showFriendReviews&q=", $friend_username]))?>>Reviews</a></h3>
                     </div>
@@ -167,7 +167,7 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                     </table>
                 <?php else: ?>
                     <div style="display: flex;">
-                        <h3>Recent Reads</h3>
+                        <h3><u>Recent Reads</u></h3>
                         <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
                         <h3 style="float: left;"><a style="float: left; text-decoration: none; color: black;" title="Friend's Collections" href=<?=("".join(["?command=showFriendCollections&q=", $friend_username]))?>>Collections</a></h3>
                         <h3 style="padding-left: 10px; padding-right: 10px;"> || </h3>
@@ -200,25 +200,25 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                 $(".stats").on("click", ".following", function() {
                     const name = $(this).data('name');
                     //for server
-                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowing&q=" + name;
+                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowing&q=" + name;
                     //for local
-                    // window.location.href = window.location.origin + "/index.php?command=showFriendFollowing&q=" + name;
+                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowing&q=" + name;
                     return;
                 });
                 $(".stats").on("click", ".followers", function() {
                     const name = $(this).data('name');
                     //for server
-                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowers&q=" + name;
+                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowers&q=" + name;
                     //for local
-                    // window.location.href = window.location.origin + "/index.php?command=showFriendFollowers&q=" + name;
+                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowers&q=" + name;
                     return;
                 });
                 $("#collect-table tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
                     //for server
-                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
+                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
                     //for local
-                    // window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
+                    window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
                     return;
                 });
             });

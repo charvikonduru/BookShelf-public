@@ -126,16 +126,16 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
             $(document).ready(function() { 
                 $(".stats").on("click", ".following", function() {
                     //for server
-                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendList&q=Following";
+                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendList&q=Following";
                     //for local
-                    // window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Following";
+                    window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Following";
                     return;
                 });
                 $(".stats").on("click", ".followers", function() {
                     //for server
-                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendList&q=Followers";
+                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendList&q=Followers";
                     //for local
-                    // window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Followers";
+                    window.location.href = window.location.origin + "/index.php?command=showFriendList&q=Followers";
                     return;
                 });
             });

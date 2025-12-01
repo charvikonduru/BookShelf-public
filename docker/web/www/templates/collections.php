@@ -149,9 +149,9 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
                 $("tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
                     //for server
-                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showCollectionBooks&q=" + id;
+                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showCollectionBooks&q=" + id;
                     //for local
-                    // window.location.href = window.location.origin + "/index.php?command=showCollectionBooks&q=" + id;
+                    window.location.href = window.location.origin + "/index.php?command=showCollectionBooks&q=" + id;
                     return;
                 });
             });
@@ -159,9 +159,9 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
                 $("#explore-table tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
                     //for server
-                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
+                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
                     //for local
-                    // window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
+                    window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
                     return;
                 });
             });

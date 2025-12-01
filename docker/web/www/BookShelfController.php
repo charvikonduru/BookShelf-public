@@ -1,8 +1,8 @@
 <?php
-// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc, https://www.darklaunch.com/php-file-upload-error-codes-upload-err-ok.html, https://html.form.guide/php-form/html5-input-type-file/, https://techlister.com/php/check-if-the-uploaded-file-is-an-image-in-php/, https://stackoverflow.com/questions/37523456/display-image-with-base64-string-from-postgresql, https://stackoverflow.com/questions/48940583/how-to-convert-the-postgresql-bytea-value-into-data-url-value-using-php, https://www.base64-image.de/tutorial 
+// Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc, https://www.darklaunch.com/php-file-upload-error-codes-upload-err-ok.html, https://html.form.guide/php-form/html5-input-type-file/, https://techlister.com/php/check-if-the-uploaded-file-is-an-image-in-php/, https://stackoverflow.com/questions/37523456/display-image-with-base64-string-from-postgresql, https://stackoverflow.com/questions/48940583/how-to-convert-the-postgresql-bytea-value-into-data-url-value-using-php, https://www.base64-image.de/tutorial, https://zetcode.com/db/postgresqlphp/images/
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging, implemented getting Others' Collections in showCollections()
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented friendCollections(), implemented friendCollectionBooks(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, implemented showFriendReviews(), implemented showFriendFriends(), added profile picture functionality, debugging and troubleshooting
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, implemented showFriendFriends(), added profile picture functionality, debugging and troubleshooting
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
 // error_reporting(E_ALL);
@@ -141,7 +141,7 @@ class BookShelfController {
                 $this->unfollowFriend();
                 break;
             case "friendProfile":
-                $this->showFriendProfile();
+                $this->showFriendProfile("Recent Reads");
                 break;
             case "showFriendList":
                 $this->showFriendList();
@@ -153,13 +153,13 @@ class BookShelfController {
                 $this->showFriendFriend("Followers");
                 break;
             case "showFriendReviews":
-                $this->showFriendReviews();
+                $this->showFriendProfile("Reviews");
                 break;
             case "showFriendCollections":
-                $this->showFriendCollections();
+                $this->showFriendProfile("Collection");
                 break;
             case "showFriendCollectionBooks":
-                $this->showFriendCollectionBooks();
+                $this->showCollectionBooks();
                 break;
             case "likeCollection":
                 $this->likeCollection();
@@ -376,40 +376,35 @@ class BookShelfController {
     }
 
     public function showCollectionBooks() {
-        $who = "user";
         $user_id = $_SESSION['user_id'];
-        $c_id = trim($_GET['q'] ?? '');
         $type = "Collection";
-        
-        $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
-                FROM bookshelf_collections c
-                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
-                JOIN bookshelf_books b ON cb.book_id = b.id
-                WHERE c.user_id = $1 AND c.id = $2;";
-        $result = pg_query_params($this->db, $query, [$user_id, $c_id]);
-        $collection_books = pg_fetch_all($result) ?: [];
-        
-        include("templates/collectionBooks.php");
-    }
-
-    public function showFriendCollectionBooks()
-    {
-        $who = "friend";
         $c_id = trim($_GET['q'] ?? '');
         $query = "SELECT u.id FROM bookshelf_users u JOIN bookshelf_collections c ON u.id = c.user_id WHERE c.id = $1;";
         $result = pg_query_params($this->db, $query, [$c_id]);
         $collection_owner = pg_fetch_assoc($result);
         $owner_id = $collection_owner['id'];
-        $type = "Collection";
-        
-        $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
-                FROM bookshelf_collections c
-                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
-                JOIN bookshelf_books b ON cb.book_id = b.id
-                WHERE c.user_id = $1 AND c.id = $2;";
-        $result = pg_query_params($this->db, $query, [$owner_id, $c_id]);
+        if($user_id != $owner_id)
+        {
+            $who = "friend";
+            $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
+                    FROM bookshelf_collections c
+                    JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                    JOIN bookshelf_books b ON cb.book_id = b.id
+                    WHERE c.user_id = $1 AND c.id = $2;";
+            $result = pg_query_params($this->db, $query, [$owner_id, $c_id]);
+        }
+        else
+        {
+            $who = "user";
+            $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
+                    FROM bookshelf_collections c
+                    JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                    JOIN bookshelf_books b ON cb.book_id = b.id
+                    WHERE c.user_id = $1 AND c.id = $2;";
+            $result = pg_query_params($this->db, $query, [$user_id, $c_id]);
+            
+        }
         $collection_books = pg_fetch_all($result) ?: [];
-        
         include("templates/collectionBooks.php");
     }
 
@@ -453,8 +448,8 @@ class BookShelfController {
         include("templates/profile.php");
     }
 
-    public function showFriendProfile() {
-        $type = "Recent Reads";
+    public function showFriendProfile($type)
+    {
         $user_id = $_SESSION['user_id'];
         $friend_username = trim($_GET['q'] ?? '');
         $query = "SELECT id FROM bookshelf_users WHERE username = $1;";
@@ -464,35 +459,7 @@ class BookShelfController {
         $total_read = $this->getTotalBooksRead($f_id); 
         $total_followers = $this->getTotalFollowers($f_id);
         $total_following = $this->getTotalFollowing($f_id);
-        $query = "SELECT b.id, b.title, b.author, b.cover
-                FROM bookshelf_user_profile p
-                JOIN bookshelf_books b ON p.book_id = b.id
-                WHERE p.user_id = $1;";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $recent_reads = pg_fetch_all($result) ?? [];
-
-        $query = "SELECT b.id, b.title, b.author, b.cover
-                FROM bookshelf_user_profile p
-                JOIN bookshelf_books b ON p.book_id = b.id
-                WHERE p.user_id = $1 AND favorited = TRUE;";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $favorited = pg_fetch_all($result) ?? [];
-        $already_following_ids = $this->getFollowingAccounts($user_id);
         $pfp = $this->getPFP($f_id);
-        include("templates/friendProfile.php");
-    }
-
-    public function showFriendReviews() {
-        $type = "Reviews";
-        $user_id = $_SESSION['user_id'];
-        $friend_username = trim($_GET['q'] ?? '');
-        $query = "SELECT id FROM bookshelf_users WHERE username = $1;";
-        $result = pg_query_params($this->db, $query, [$friend_username]);
-        $friend = pg_fetch_assoc($result);
-        $f_id = $friend['id'];
-        $total_read = $this->getTotalBooksRead($f_id); 
-        $total_followers = $this->getTotalFollowers($f_id);
-        $total_following = $this->getTotalFollowing($f_id);
         $query = "SELECT b.id, b.title, b.author, b.cover
                 FROM bookshelf_user_profile p
                 JOIN bookshelf_books b ON p.book_id = b.id
@@ -500,61 +467,50 @@ class BookShelfController {
         $result = pg_query_params($this->db, $query, [$f_id]);
         $favorited = pg_fetch_all($result) ?? [];
         $already_following_ids = $this->getFollowingAccounts($user_id);
-
-        $query = "SELECT b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
-                FROM bookshelf_reviews r
-                JOIN bookshelf_books b ON r.book_id = b.id
-                WHERE r.user_id = $1;";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $reviews = pg_fetch_all($result) ?? [];
-        $pfp = $this->getPFP($f_id);
-        include("templates/friendProfile.php");
-    }
-
-    public function showFriendCollections() {
-        $type = "Collection";
-        $friend_username = trim($_GET['q'] ?? '');
-        $query = "SELECT id FROM bookshelf_users WHERE username = $1;";
-        $result = pg_query_params($this->db, $query, [$friend_username]);
-        $friend = pg_fetch_assoc($result);
-        $f_id = $friend['id'];
-        $user_id = $_SESSION['user_id'];
-        $total_read = $this->getTotalBooksRead($f_id); 
-        $total_followers = $this->getTotalFollowers($f_id);
-        $total_following = $this->getTotalFollowing($f_id);
-
-        $query = "SELECT b.id, b.title, b.author, b.cover
-                FROM bookshelf_user_profile p
-                JOIN bookshelf_books b ON p.book_id = b.id
-                WHERE p.user_id = $1 AND favorited = TRUE;";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $favorited = pg_fetch_all($result) ?? [];
-        $already_following_ids = $this->getFollowingAccounts($user_id);
-
-         $query = "SELECT DISTINCT ON (c.id) c.id, c.title, b.cover
-                FROM bookshelf_collections c
-                JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
-                JOIN bookshelf_books b ON cb.book_id = b.id
-                WHERE c.user_id = $1
-                ORDER BY c.id, b.id; ";
-        $result = pg_query_params($this->db, $query, [$f_id]);
-        $collection_covers = pg_fetch_all($result) ?: [];
-        $likes = [];
-        $c_ids = array_column($collection_covers, 'id');
-
-        foreach ($c_ids as $c)
+        if($type == "Collection")
         {
-            $user_likes = $this->getLikes($c);
-            $liked_ids = array_column($user_likes, 'user_id') ?? [];
-            if(in_array($user_id, $liked_ids)) {
-                $likes[$c] = ["likes" => $this->getTotalLikes($c), "heart" => "full"];
-            }
-            else {
-                $likes[$c] = ["likes" => $this->getTotalLikes($c), "heart" => "empty"];
+            $query = "SELECT DISTINCT ON (c.id) c.id, c.title, b.cover
+                    FROM bookshelf_collections c
+                    JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                    JOIN bookshelf_books b ON cb.book_id = b.id
+                    WHERE c.user_id = $1
+                    ORDER BY c.id, b.id; ";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $collection_covers = pg_fetch_all($result) ?: [];
+            $likes = [];
+            $c_ids = array_column($collection_covers, 'id');
+
+            foreach ($c_ids as $c)
+            {
+                $user_likes = $this->getLikes($c);
+                $liked_ids = array_column($user_likes, 'user_id') ?? [];
+                if(in_array($user_id, $liked_ids)) {
+                    $likes[$c] = ["likes" => $this->getTotalLikes($c), "heart" => "full"];
+                }
+                else {
+                    $likes[$c] = ["likes" => $this->getTotalLikes($c), "heart" => "empty"];
+                }
             }
         }
-
-        $pfp = $this->getPFP($f_id);
+        else if($type == "Reviews")
+        {
+            $query = "SELECT b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
+                    FROM bookshelf_reviews r
+                    JOIN bookshelf_books b ON r.book_id = b.id
+                    WHERE r.user_id = $1;";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $reviews = pg_fetch_all($result) ?? [];
+        }
+        else
+        {
+            $type = "Recent Reads";
+            $query = "SELECT b.id, b.title, b.author, b.cover
+                    FROM bookshelf_user_profile p
+                    JOIN bookshelf_books b ON p.book_id = b.id
+                    WHERE p.user_id = $1;";
+            $result = pg_query_params($this->db, $query, [$f_id]);
+            $recent_reads = pg_fetch_all($result) ?? [];
+        }
         include ("templates/friendProfile.php");
     }
 
@@ -1108,9 +1064,6 @@ class BookShelfController {
             }
             $_SESSION["email"] = $email;
             $_SESSION["user_id"] = $this->user["id"];
-            //need to figure out cookies still
-
-            //redirect to home page with a header
             $this->showHome();
             return;
         }
