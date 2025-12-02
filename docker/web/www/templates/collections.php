@@ -17,7 +17,16 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
             .collect-section {
                 height: 400px;
                 overflow: auto;
-            }    
+            }   
+            .remove-button {
+                margin: 10px auto;
+                font-weight: bold;
+                border-radius: 5px;
+                background-color: red;
+                padding: 5px 15px;
+                border-width: 2px;
+                cursor: pointer;
+            } 
         </style>
     </head>
     <body style="height: 100%;">
@@ -58,6 +67,8 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
                                 <td class="entry" data-collection-id="<?= $c['id'] ?>"><figure>
                                     <?php if (!empty($c['cover'])): ?>
                                         <img src="<?= htmlspecialchars($c['cover']) ?>" alt="Book cover">
+                                    <?php else: ?>
+                                        <img src="default_book_cover.jpg" alt="image not available book cover">
                                     <?php endif; ?>
                                     <figcaption>
                                         <h4><?= htmlspecialchars($c['title']) ?></h4>
@@ -97,7 +108,7 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
                             <!-- Remove book -->
                             <form action="?command=removeFromCurrentlyReading" method="post">
                                 <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
-                                <button type="submit">Remove</button>
+                                <button class="remove-button" type="submit">Remove</button>
                             </form>
                         </div>
                     <?php endforeach; ?>
@@ -118,6 +129,8 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
                             <td class="entry" data-collection-id="<?= $o['id'] ?>">
                                 <?php if (!empty($o['cover'])): ?>
                                     <img src="<?= htmlspecialchars($o['cover']) ?>" alt="Book cover">
+                                <?php else: ?>
+                                    <img src="default_book_cover.jpg" alt="image not available book cover">
                                 <?php endif; ?>
                                 <div>
                                     <h4><?= htmlspecialchars($o['title']) ?></h4>

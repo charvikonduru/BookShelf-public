@@ -73,6 +73,8 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                                 <div>
                                     <?php if (!empty($book['cover'])): ?>
                                         <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                    <?php else: ?>
+                                        <img src="default_book_cover.jpg" alt="image not available book cover">
                                     <?php endif; ?>
                                     <h4><?= htmlspecialchars($book['title']) ?></h4>
                                     <p>By <?= htmlspecialchars($book['author']) ?></p>
@@ -103,6 +105,8 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                                 <div>
                                     <?php if (!empty($book['cover'])): ?>
                                         <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                    <?php else: ?>
+                                        <img src="default_book_cover.jpg" alt="image not available book cover">
                                     <?php endif; ?>
                                     <h4><?= htmlspecialchars($book['title']) ?></h4>
                                     <p>By <?= htmlspecialchars($book['author']) ?></p>

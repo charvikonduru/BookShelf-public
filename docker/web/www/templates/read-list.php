@@ -53,6 +53,8 @@
                             <td class="entry" data-list-id="<?= $l['id'] ?>"><figure>
                                  <?php if (!empty($l['cover'])): ?>
                                     <img src="<?= htmlspecialchars($l['cover']) ?>" alt="Book cover">
+                                <?php else: ?>
+                                    <img src="default_book_cover.jpg" alt="image not available book cover">
                                 <?php endif; ?>
                                 <figcaption>
                                     <h4><?= htmlspecialchars($l['title']) ?></h4>
@@ -77,7 +79,11 @@
                         <?php if (!empty($recommended_books)): ?>
                             <?php foreach ($recommended_books as $book): ?>
                                 <td>
-                                    <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                    <?php if (!empty($book['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                    <?php else: ?>
+                                        <img src="default_book_cover.jpg" alt="image not available book cover">
+                                    <?php endif; ?>
                                 </td>
                             <?php endforeach; ?>
                         <?php else: ?>
@@ -97,8 +103,12 @@
                         <?php if (!empty($popular_books)): ?>
                             <?php foreach ($popular_books as $book): ?>
                                 <td>
-                                    <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
-                            </td>
+                                    <?php if (!empty($book['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                    <?php else: ?>
+                                        <img src="default_book_cover.jpg" alt="image not available book cover">
+                                    <?php endif; ?>
+                                </td>
                             <?php endforeach; ?>
                         <?php else: ?>
                             <p>No popular books available.</p>

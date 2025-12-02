@@ -25,6 +25,15 @@ Charvi Konduru: Assisted in formatting and implemented display of search results
                 border-radius: 5px;
                 padding: 15px;
             }
+            .add-button {
+                margin: 10px auto;
+                font-weight: bold;
+                background-color: #5e7e42;
+                border-radius: 5px;
+                padding: 5px 15px;
+                border-width: 2px;
+                cursor: pointer;
+            }
         </style>
     </head>
     <body>
@@ -61,11 +70,13 @@ Charvi Konduru: Assisted in formatting and implemented display of search results
                         <p>Published: <?= htmlspecialchars($book['first_publish_year']) ?></p>
                         <?php if (!empty($book['cover'])): ?>
                             <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                        <?php else: ?>
+                            <img src="default_book_cover.jpg" alt="image not available book cover">
                         <?php endif; ?>
                         
                         <form action="?command=addToCurrentlyReading" method="post">
                             <input type="hidden" name="book_index" value="<?= $idx ?>">
-                            <button type="submit">Add to Currently Reading</button>
+                            <button class="add-button" type="submit">Add to Currently Reading</button>
                         </form>
                     </div>
                 <?php endforeach; ?>

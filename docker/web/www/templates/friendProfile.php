@@ -84,6 +84,8 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                                     <div>
                                         <?php if (!empty($book['cover'])): ?>
                                             <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                        <?php else: ?>
+                                            <img src="default_book_cover.jpg" alt="image not available book cover">
                                         <?php endif; ?>
                                         <h4><?= htmlspecialchars($book['title']) ?></h4>
                                         <p>By <?= htmlspecialchars($book['author']) ?></p>
@@ -111,6 +113,8 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                                     <div>
                                         <?php if (!empty($r['cover'])): ?>
                                             <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
+                                        <?php else: ?>
+                                            <img src="default_book_cover.jpg" alt="image not available book cover">
                                         <?php endif; ?>
                                         <h4><?= htmlspecialchars($r['title']) ?></h4>
                                         <p>By <?= htmlspecialchars($r['author']) ?></p>
@@ -144,6 +148,8 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                                     <td class="entry" data-collection-id="<?= $c['id'] ?>"><figure>
                                         <?php if (!empty($c['cover'])): ?>
                                             <img src="<?= htmlspecialchars($c['cover']) ?>" alt="Book cover">
+                                        <?php else: ?>
+                                            <img src="default_book_cover.jpg" alt="image not available book cover">
                                         <?php endif; ?>
                                         <figcaption>
                                             <h4><?= htmlspecialchars($c['title']) ?></h4>
@@ -182,6 +188,8 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                                         <div>
                                             <?php if (!empty($book['cover'])): ?>
                                                 <img src="<?= htmlspecialchars($book['cover']) ?>" alt="Book cover">
+                                            <?php else: ?>
+                                                <img src="default_book_cover.jpg" alt="image not available book cover">
                                             <?php endif; ?>
                                             <h4><?= htmlspecialchars($book['title']) ?></h4>
                                             <p>By <?= htmlspecialchars($book['author']) ?></p>

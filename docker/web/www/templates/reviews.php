@@ -54,6 +54,8 @@
                             <div>
                                 <?php if (!empty($r['cover'])): ?>
                                     <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
+                                <?php else: ?>
+                                    <img src="default_book_cover.jpg" alt="image not available book cover">
                                 <?php endif; ?>
                                 <h4><?= htmlspecialchars($r['title']) ?></h4>
                                 <p>By <?= htmlspecialchars($r['author']) ?></p>

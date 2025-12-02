@@ -80,6 +80,8 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                                     <td>    
                                         <?php if (!empty($r['cover'])): ?>
                                             <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
+                                        <?php else: ?>
+                                            <img src="default_book_cover.jpg" alt="image not available book cover">
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -103,7 +105,11 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                         <?php if (!empty($recommended_books)): ?>
                             <?php foreach ($recommended_books as $book): ?>
                                 <td>
-                                    <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                    <?php if (!empty($book['cover'])):?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                    <?php else: ?>
+                                        <img src="default_book_cover.jpg" alt="image not available book cover">
+                                    <?php endif; ?>
                                 </td>
                             <?php endforeach; ?>
                         <?php else: ?>
@@ -123,7 +129,11 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                         <?php if (!empty($popular_books)): ?>
                             <?php foreach ($popular_books as $book): ?>
                                 <td>
-                                    <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                    <?php if (!empty($book['cover'])): ?>
+                                        <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
+                                    <?php else: ?>
+                                        <img src="default_book_cover.jpg" alt="image not available book cover">
+                                    <?php endif; ?>
                             </td>
                             <?php endforeach; ?>
                         <?php else: ?>
