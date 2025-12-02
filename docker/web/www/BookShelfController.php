@@ -2,7 +2,7 @@
 // Sources: https://stackoverflow.com/questions/50330109/simple-regex-pattern-for-email, https://stackoverflow.com/questions/16846531/how-to-read-fetchpdofetch-assoc, https://www.darklaunch.com/php-file-upload-error-codes-upload-err-ok.html, https://html.form.guide/php-form/html5-input-type-file/, https://techlister.com/php/check-if-the-uploaded-file-is-an-image-in-php/, https://stackoverflow.com/questions/37523456/display-image-with-base64-string-from-postgresql, https://stackoverflow.com/questions/48940583/how-to-convert-the-postgresql-bytea-value-into-data-url-value-using-php, https://www.base64-image.de/tutorial, https://zetcode.com/db/postgresqlphp/images/
 //Authors: Cathy Joseph - hjj2rw, Simone Steverson - vzg5rc, Charvi Konduru - wmd5vb
 //Cathy Joseph: Added to login() and create_user() for validation of username and password, created helper function validateLoginFields() to ensure fields exist and use preg_match() to verify correct format of username and password with regex, debugging, implemented getting Others' Collections in showCollections()
-//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented showListBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, implemented showFriendFriends(), added profile picture functionality, debugging and troubleshooting
+//Simone Steverson: created construct() method, worked on run() method, created login() method (excluding email and password verification), re-added username option (separate from email), worked on showLogin(), created showHome,() worked on showCollections(), created showProfile(), created showReadLists(), created showReviews(), created showResults(), implemented addBook(), worked on createUser(), implemented addCollection(), implemented addList(), implemented addReview(), implemented editProfile(), implemented getTotalBooksRead(), implemented getTotalCollections(), implemented getTotalLists(), added to searchBooks(), fixed errors fetching and presenting results from book search, implemented removeRead(), implemented deleteData(), implemented showCollectionBooks(), implemented getTotalFollowers(), implemented getTotalFollowing(), implementied findFriends(), implemented followFriend(), implemented unfollowFriend(), implemented showFriendProfile(), implemented showFriendList(), implemented recentActivity(), implemented getLikes(), implemented likeCollection(), implemented getTotalLikes(), updated "get popular books" and "explore other's collections" queries to reflect db change and liking functionality, implemented showFriendFriends(), added profile picture functionality, implemented deleteAccount(), debugging and troubleshooting
 //Charvi Konduru: Added open library API search functionality, implemented searchbooks(), worked on addCurrentlyReading and removeCurrentlyReading(), debugging
 
 // error_reporting(E_ALL);
@@ -77,6 +77,9 @@ class BookShelfController {
             case "createUser":
                 $this->createUser();
                 break;
+            case "setName":
+                $this->setUsername();
+                break;
             case "logout":
                 $this->logout();
                 break;
@@ -102,7 +105,7 @@ class BookShelfController {
                 $this->showReadLists();
                 break;
             case "showListBooks":
-                $this->showListBooks();
+                $this->showCollectionBooks("Read-List");
                 break;
             case "addList":
                 $this->addList();
@@ -163,6 +166,9 @@ class BookShelfController {
                 break;
             case "likeCollection":
                 $this->likeCollection();
+                break;
+            case "deleteAccount":
+                $this->deleteAccount();
                 break;
             default:
                 $this->showHome();
@@ -375,34 +381,46 @@ class BookShelfController {
         include("templates/collections.php");
     }
 
-    public function showCollectionBooks() {
+    public function showCollectionBooks($type = "Collection") {
         $user_id = $_SESSION['user_id'];
-        $type = "Collection";
         $c_id = trim($_GET['q'] ?? '');
-        $query = "SELECT u.id FROM bookshelf_users u JOIN bookshelf_collections c ON u.id = c.user_id WHERE c.id = $1;";
-        $result = pg_query_params($this->db, $query, [$c_id]);
-        $collection_owner = pg_fetch_assoc($result);
-        $owner_id = $collection_owner['id'];
-        if($user_id != $owner_id)
+        if($type == "Read-List")
         {
-            $who = "friend";
-            $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
-                    FROM bookshelf_collections c
-                    JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
-                    JOIN bookshelf_books b ON cb.book_id = b.id
-                    WHERE c.user_id = $1 AND c.id = $2;";
-            $result = pg_query_params($this->db, $query, [$owner_id, $c_id]);
+            $who = "user";
+            $query = "SELECT r.id, r.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
+                FROM bookshelf_read_lists r
+                JOIN bookshelf_read_list_books rb ON r.id = rb.list_id
+                JOIN bookshelf_books b ON rb.book_id = b.id
+                WHERE r.user_id = $1 AND r.id = $2;";
+            $result = pg_query_params($this->db, $query, [$user_id, $c_id]);
         }
         else
         {
-            $who = "user";
-            $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
-                    FROM bookshelf_collections c
-                    JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
-                    JOIN bookshelf_books b ON cb.book_id = b.id
-                    WHERE c.user_id = $1 AND c.id = $2;";
-            $result = pg_query_params($this->db, $query, [$user_id, $c_id]);
-            
+            $query = "SELECT u.id FROM bookshelf_users u JOIN bookshelf_collections c ON u.id = c.user_id WHERE c.id = $1;";
+            $result = pg_query_params($this->db, $query, [$c_id]);
+            $collection_owner = pg_fetch_assoc($result);
+            $owner_id = $collection_owner['id'];
+            if($user_id != $owner_id)
+            {
+                $who = "friend";
+                $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
+                        FROM bookshelf_collections c
+                        JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                        JOIN bookshelf_books b ON cb.book_id = b.id
+                        WHERE c.user_id = $1 AND c.id = $2;";
+                $result = pg_query_params($this->db, $query, [$owner_id, $c_id]);
+            }
+            else
+            {
+                $who = "user";
+                $query = "SELECT c.id, c.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
+                        FROM bookshelf_collections c
+                        JOIN bookshelf_collection_books cb ON c.id = cb.collection_id
+                        JOIN bookshelf_books b ON cb.book_id = b.id
+                        WHERE c.user_id = $1 AND c.id = $2;";
+                $result = pg_query_params($this->db, $query, [$user_id, $c_id]);
+                
+            }
         }
         $collection_books = pg_fetch_all($result) ?: [];
         include("templates/collectionBooks.php");
@@ -416,7 +434,7 @@ class BookShelfController {
             $found_user = pg_fetch_assoc($result);
             if(!$found_user || empty($found_user["username"]))
             {
-                $user = "Set a username to be found by friends by clicking edit profile";
+                return $this->setUsername();
             }
             else
             {
@@ -829,22 +847,6 @@ class BookShelfController {
         include("templates/read-list.php");
     }
 
-    public function showListBooks() {
-        $user_id = $_SESSION['user_id'];
-        $l_id = trim($_GET['q'] ?? '');
-        $type = "Read-List";
-        
-        $query = "SELECT r.id, r.title as collection_title, b.id as book_id, b.cover, b.title as book_title, b.author
-                FROM bookshelf_read_lists r
-                JOIN bookshelf_read_list_books rb ON r.id = rb.list_id
-                JOIN bookshelf_books b ON rb.book_id = b.id
-                WHERE r.user_id = $1 AND r.id = $2;";
-        $result = pg_query_params($this->db, $query, [$user_id, $l_id]);
-        $collection_books = pg_fetch_all($result) ?: [];
-        
-        include("templates/collectionBooks.php");
-    }
-
     public function showReviews($message = "") {
         $user_id = $_SESSION["user_id"];
         $query = "SELECT b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
@@ -1064,11 +1066,21 @@ class BookShelfController {
             }
             $_SESSION["email"] = $email;
             $_SESSION["user_id"] = $this->user["id"];
-            $this->showHome();
+            header("Location: ?command=setName");
             return;
         }
 
         $this->showLogin("Enter username and password to create account");
+        return;
+    }
+
+    public function deleteAccount()
+    {
+        $id = $_SESSION["user_id"];
+        $query = "DELETE FROM bookshelf_users WHERE id = $1";
+        $result = pg_query_params($this->db, $query, [$id]);
+        session_destroy();
+        header("Location: ?command=login");
         return;
     }
 
@@ -1198,6 +1210,28 @@ class BookShelfController {
         }
        
         include("templates/editProfile.php");
+    }
+
+    public function setUsername($message = "")
+    {
+        $id = $_SESSION["user_id"];
+        if(isset($_POST["usr"]) && !empty($_POST["usr"]))
+        {
+            $new_username = $_POST["usr"];
+            $query = "SELECT * FROM bookshelf_users WHERE username = $1;";
+            $result = pg_query_params($this->db, $query, [$new_username]);
+            $this->user = pg_fetch_assoc($result);
+
+            if(!$this->user) {
+                $query = "UPDATE bookshelf_users SET username = $1 WHERE id = $2;";
+                $result = pg_query_params($this->db, $query, [$new_username, $id]);
+                $_SESSION["set_username"] = $new_username;
+                header("Location: ?command=home");
+                return;
+            }
+            $message = "".join(["The username ", $new_username, " is already taken"]);
+        }
+        include("templates/setName.php");
     }
 
     public function getPFP($user_id)
@@ -1432,7 +1466,7 @@ class BookShelfController {
                 $id = $_POST['list_id'];
                 $query = "DELETE FROM bookshelf_read_list_books WHERE list_id = $1 AND book_id = $2;";
                 $result = pg_query_params($this->db, $query, [$id, $book_id]);
-                header("".join(["Location: ?command=showCollectionBooks&q=", $id]));
+                header("".join(["Location: ?command=showListBooks&q=", $id]));
                 return;
             }
             else if ($type == "Recent Reads")
@@ -1477,14 +1511,13 @@ class BookShelfController {
         $user_id = $_SESSION['user_id'];
         $following_ids = $this->getFollowingAccounts($user_id);
         $recent_reviews = [];
-        $activity = [];
         foreach($following_ids as $f_id)
         {
             $query = "SELECT u.username, b.id, b.title, b.author, b.cover, r.id as review_id, r.review_title, r.stars, r.comment
                 FROM bookshelf_reviews r
                 JOIN bookshelf_books b ON r.book_id = b.id
                 JOIN bookshelf_users u ON r.user_id = u.id
-                WHERE r.user_id = $1 AND r.when_posted > now() - interval '1 week';";
+                WHERE r.user_id = $1 AND r.when_posted > now() - interval '2 weeks';";
             $result = pg_query_params($this->db, $query, [$f_id]);
             $reviews = pg_fetch_all($result) ?? [];
             $pfp = $this->getPFP($f_id);

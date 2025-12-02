@@ -7,6 +7,17 @@
     <meta name="title" content="Bookshelf Collection and List Books Page">
     <title>BookShelf - collection books</title>
     <link rel="stylesheet" href="styles/main.css">
+    <style>
+        .delete-data {
+            margin: 10px auto;
+            font-weight: bold;
+            background-color: red;
+            border-radius: 5px;
+            padding: 5px 15px;
+            border-width: 2px;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
     <section class="banner">
@@ -76,7 +87,7 @@
             <form action="?command=deleteData" method="post">
                 <input type="hidden" value="<?=$type?>" name="add_type">
                 <input type="hidden" value="<?= $collection_books[0]['id']?>" name="c_id">
-                <button style="background-color: red;" type="submit">delete entire <?=$type?></button>
+                <button class="delete-data" type="submit">delete entire <?=$type?></button>
             </form>
         <?php endif; ?>
     </main>

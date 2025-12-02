@@ -8,6 +8,17 @@
         <title>BookShelf - Edit Profile</title>
         <link rel="stylesheet" href="styles/main.css">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+        <style>
+            .delete-button {
+                margin: 10px auto;
+                font-weight: bold;
+                background-color: red;
+                border-radius: 5px;
+                padding: 5px 15px;
+                border-width: 2px;
+                cursor: pointer;
+            }
+        </style>
     </head>
     <body>
         <section class="banner">
@@ -35,7 +46,7 @@
             <section class="login-form">
                 <h2>Edit Profile</h2>
 
-                <p style="font-size: smaller;"><?=$message?></p>
+                <p style="font-size: smaller; color: red;"><?=$message?></p>
                 <div id="error"></div>
                 <form action="?command=editProfile" method="post" enctype="multipart/form-data">
                     <div class="container">
@@ -116,7 +127,7 @@
                                     }
                                     else
                                     {
-                                        document.getElementById("error").innerHTML = "<p style='font-size: smaller;'>You have already selected four books to favorite</p>";
+                                        document.getElementById("error").innerHTML = "<p style='font-size: smaller; color: red;'>You have already selected four books to favorite</p>";
                                     }
                                 });
                                 $("#selected-results").on("click", "th.readBooks", function() {
@@ -130,6 +141,9 @@
                         </script>
                         <button class="button-login" type="submit"><b>Update</b></button>
                     </div>
+                </form>
+                <form action="?command=deleteAccount" method="post">
+                    <button class="delete-button" type="submit">Delete Account</button>
                 </form>
             </section>
         </div>

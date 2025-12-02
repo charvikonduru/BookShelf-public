@@ -20,7 +20,6 @@
     $query = "CREATE TABLE bookshelf_users (id SERIAL PRIMARY KEY, email VARCHAR(30) UNIQUE NOT NULL, username VARCHAR(30) UNIQUE, passwd VARCHAR(60) NOT NULL, profile_pics BYTEA, pfp_type VARCHAR(20) DEFAULT 'image/jpeg', account_created TIMESTAMP NOT NULL DEFAULT NOW());";
     $result = pg_query($db, $query);
 
-
     //books table with basic book information - referenced by collection_books, read_list_books, reviews, user_profiles
     $query = "CREATE TABLE bookshelf_books (id SERIAL PRIMARY KEY, title VARCHAR(100) NOT NULL, author VARCHAR(100) NOT NULL, description TEXT, cover CHARACTER varying(300), average_rating NUMERIC(3,2) CHECK (average_rating BETWEEN 0.00 AND 5.00) NOT NULL DEFAULT 0.00);";
     $result = pg_query($db, $query);
