@@ -26,7 +26,14 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
                 padding: 5px 15px;
                 border-width: 2px;
                 cursor: pointer;
-            } 
+            }
+            .buttons {
+                margin: 10px auto;
+                border-radius: 5px;
+                padding: 5px 10px;
+                border-width: 2px;
+                cursor: pointer;
+            }
         </style>
     </head>
     <body style="height: 100%;">
@@ -55,7 +62,7 @@ Sources used: https://stackoverflow.com/questions/147528/how-do-i-force-a-div-bl
             <div class="my-collect">
                 <h3>My Collections</h3>
                 <form action="?command=addCollection" method="post">
-                    <button type="submit">add collection</button>
+                    <button class="buttons" type="submit">add collection</button>
                 </form>     
             </div>  
             <hr>

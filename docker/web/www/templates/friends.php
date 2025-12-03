@@ -66,6 +66,8 @@
                                 <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>No profiles found</p>
                     <?php endif; ?>
                 </div>
             </section>

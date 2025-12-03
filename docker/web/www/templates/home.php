@@ -7,10 +7,11 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="author" content="Simone Steverson - vzg5rc, created page, added functionality for recent activity">
+        <meta name="author" content="Simone Steverson - vzg5rc, created page, added functionality for recent activity, added jquery for aside section">
         <meta name="title" content="Bookshelf Home Page">
         <title>BookShelf - home</title>
         <link rel="stylesheet" href="styles/main.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <style>
             .activity-table {
                 height: 450px;
@@ -86,8 +87,6 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
-                        <?php else: ?>
-                            <p>No recent reviews from friends</p>
                         <?php endif; ?>
                         <tr>
                             <th colspan="3" scope="row">No More Recent Activity</th>
@@ -100,11 +99,11 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
             <section class="aside">
                 <h3>Recommended For You</h3>
                 <hr>
-                <table>
-                    <tr>
+                <table class="rec_table">
+                    <tr class="book_row">
                         <?php if (!empty($recommended_books)): ?>
                             <?php foreach ($recommended_books as $book): ?>
-                                <td>
+                                <td class="rec_book" data-b_info="<?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
                                     <?php if (!empty($book['cover'])):?>
                                         <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
                                     <?php else: ?>
@@ -116,19 +115,23 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                             <p>No recommended books currently.</p>
                         <?php endif; ?>
                     </tr>
-                    <tr>
-                        <th colspan="3" scope="row">Explore More</th>
+                    <tr id="rec_header">
+                        <?php if (!empty($recommended_books)): ?>
+                            <th colspan="3" scope="row">Hover on book to see title and author</th>
+                        <?php else: ?>
+                            <th colspan="3" scope="row">Nothing to explore</th>
+                        <?php endif; ?>
                     </tr>
                 </table>
 
                 <!-- Popular books -->
                 <h3>Popular Books</h3>
                 <hr>
-                <table>
-                    <tr>
+                <table class="pop_table">
+                    <tr class="pop_book_row">
                         <?php if (!empty($popular_books)): ?>
                             <?php foreach ($popular_books as $book): ?>
-                                <td>
+                                <td class="pop_book" data-b_info="<?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
                                     <?php if (!empty($book['cover'])): ?>
                                         <img src="<?= htmlspecialchars($book['cover']) ?>" alt="cover of <?= htmlspecialchars($book['title']) ?> by <?= htmlspecialchars($book['author']) ?>">
                                     <?php else: ?>
@@ -140,12 +143,34 @@ Authors: Cathy Joseph (added queries to get recommended books and popular books 
                             <p>No popular books available.</p>
                         <?php endif; ?>
                     </tr>
-                    <tr>
-                        <th colspan="3" scope="row">Explore More</th>
+                    <tr id="pop_header">
+                        <?php if (!empty($recommended_books)): ?>
+                            <th colspan="3" scope="row">Hover on book to see title and author</th>
+                        <?php else: ?>
+                            <th colspan="3" scope="row">Nothing to explore</th>
+                        <?php endif; ?>
                     </tr>
                 </table>
             </section>
         </section>
+        <script>
+            $(document).ready(function() { 
+                $("table.rec_table").on("mouseleave", "tr.book_row", function() {
+                    $('#rec_header').html("<th colspan='3' scope='row'>Hover on book to see title and author</th>");
+                });
+                $("table.rec_table tr.book_row").on("mouseover", "td.rec_book", function() {
+                    const info = $(this).data('b_info');
+                    $('#rec_header').html("<th colspan='3' scope='row'>" + info + "</th>");
+                });  
+                $("table.pop_table").on("mouseleave", "tr.pop_book_row", function() {
+                    $('#pop_header').html("<th colspan='3' scope='row'>Hover on book to see title and author</th>");
+                });
+                $("table.pop_table tr.pop_book_row").on("mouseover", "td.pop_book", function() {
+                    const info = $(this).data('b_info');
+                    $('#pop_header').html("<th colspan='3' scope='row'>" + info + "</th>");
+                });  
+            });
+        </script>
         <div id="search-results"></div>
         <script src="assets/js/search.js"></script>
     </body>

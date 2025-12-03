@@ -12,6 +12,13 @@
             width: 30px;
             height: auto;
         }
+        .buttons {
+                margin: 10px auto;
+                border-radius: 5px;
+                padding: 5px 10px;
+                border-width: 2px;
+                cursor: pointer;
+            }
     </style>
 </head>
 <body>
@@ -41,7 +48,7 @@
         <div class="reviews-header">
             <h3>My Reviews</h3>
             <form action="?command=addReview" method="post">
-                    <button type="submit">add review</button>
+                    <button class="buttons" type="submit">add review</button>
                 </form>
         </div>
         <hr>
@@ -71,7 +78,7 @@
                                 <form action="?command=deleteData" method="post">
                                     <input type="hidden" value="Review" name="add_type">
                                     <input type="hidden" value="<?= $r['review_id']?>" name="c_id">
-                                    <button style="background-color: red;" type="submit">delete review</button>
+                                    <button class="buttons" style="background-color: red;" type="submit">delete review</button>
                                 </form>
                             </div>
                         </th>

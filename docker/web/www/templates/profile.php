@@ -14,7 +14,14 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
         <style>
             .remove {
                 background: transparent;
-            }    
+            }
+            .buttons {
+                margin: 10px auto;
+                border-radius: 5px;
+                padding: 5px 10px;
+                border-width: 2px;
+                cursor: pointer;
+            } 
         </style>
     </head>
     <body>
@@ -48,7 +55,7 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                 <?php endif; ?>
                 <h3><?=$user?></h3>
                 <form action="?command=editProfile" method="post">
-                    <button type="submit">edit profile</button>
+                    <button class="buttons" type="submit">edit profile</button>
                 </form> 
             </div>
             <div>
@@ -93,7 +100,7 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                 <form action="?command=addBook" method="post">
                     <input type="hidden" value="Recent Reads" id="Recent Reads" name="add_type">
                     <input type="hidden" value="Recent Reads" id="Recent Reads" name="title">
-                    <button type="submit">add book</button>
+                    <button class="buttons" type="submit">add book</button>
                 </form>
             </div>
             <hr>
@@ -114,7 +121,7 @@ Sources used: https://www.w3schools.com/html/html_tables.asp
                                     <form action="?command=removeRead" method="post">
                                         <input type="hidden" name="type" value="Recent Reads">
                                         <input type="hidden" name="book_id" value="<?= $book['id'] ?>">
-                                        <button id="remove" type="submit">x</button>
+                                        <button style="border-radius: 5px;" id="remove" type="submit">x</button>
                                     </form>
                                 </div>
                             </th>

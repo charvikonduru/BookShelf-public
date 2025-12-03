@@ -17,6 +17,13 @@
             border-width: 2px;
             cursor: pointer;
         }
+        .buttons {
+                margin: 10px auto;
+                border-radius: 5px;
+                padding: 5px 10px;
+                border-width: 2px;
+                cursor: pointer;
+            }
     </style>
 </head>
 <body>
@@ -49,7 +56,7 @@
                 <form action="?command=addBook" method="post">
                     <input type="hidden" value="<?=$type?>" name="add_type">
                     <input type="hidden" value="<?= htmlspecialchars($collection_books[0]['collection_title'])?>" name="title">
-                    <button type="submit">add more books</button>
+                    <button class="buttons" type="submit">add more books</button>
                 </form>
             <?php endif; ?>
         </div>
@@ -73,7 +80,7 @@
                                         <input type="hidden" name="type" value="<?=$type?>">
                                         <input type="hidden" name="list_id" value="<?=$b['id']?>">
                                         <input type="hidden" name="book_id" value="<?= $b['book_id'] ?>">
-                                        <button id="remove" type="submit">x</button>
+                                        <button style="border-radius: 5px;" id="remove" type="submit">x</button>
                                     </form>
                                 <?php endif; ?>
                             </div>
