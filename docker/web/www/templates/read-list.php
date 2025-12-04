@@ -140,9 +140,9 @@
                 $("tr.lists").on("click", "td.entry", function() {
                     const id = $(this).data('list-id');
                     //for server
-                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showListBooks&q=" + id;
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showListBooks&q=" + id;
                     //for local
-                    window.location.href = window.location.origin + "/index.php?command=showListBooks&q=" + id;
+                    // window.location.href = window.location.origin + "/index.php?command=showListBooks&q=" + id;
                     return;
                 });
                 $("table.rec_table").on("mouseleave", "tr.book_row", function() {

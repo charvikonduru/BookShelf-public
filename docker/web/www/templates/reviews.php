@@ -19,6 +19,12 @@
                 border-width: 2px;
                 cursor: pointer;
             }
+        .reviews {
+                flex: 250px;
+                border: 1px solid;
+                border-radius: 5px;
+                padding: 15px;
+            }
     </style>
 </head>
 <body>
@@ -57,7 +63,7 @@
             <tr>
                 <?php if (!empty($reviews)): ?>
                     <?php foreach ($reviews as $r): ?>
-                        <th scope="col">               
+                        <th scope="col" class="reviews">               
                             <div>
                                 <?php if (!empty($r['cover'])): ?>
                                     <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">

@@ -18,6 +18,21 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
             #toggle {
                 float: left;
             }
+            .reviews {
+                flex: 250px;
+                border: 1px solid;
+                border-radius: 5px;
+            }
+            .reviews .star {
+                width: 30px; 
+                height: auto;
+            }
+            @media (max-width: 1000px) {
+                .reviews .star {
+                    width: 15px; 
+                    height: auto;
+                }
+            }
         </style>
     </head>
     <body>
@@ -110,7 +125,7 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                         <th scope="col">
                             <?php if (!empty($reviews)): ?>
                                 <?php foreach ($reviews as $r): ?>
-                                    <div>
+                                    <div class="reviews">
                                         <?php if (!empty($r['cover'])): ?>
                                             <img src="<?= htmlspecialchars($r['cover']) ?>" alt="Book cover">
                                         <?php else: ?>
@@ -121,9 +136,9 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                                         <h4><?= htmlspecialchars($r['review_title']) ?></h4>
                                         <?php for($total_stars = 1; $total_stars <= 5; $total_stars++): ?>
                                             <?php if($total_stars <= $r['stars'] ): ?>
-                                                <img class="star" style="width: 30px; height: auto;" src="selected-single-star.png" alt="selected star">
+                                                <img class="star" src="selected-single-star.png" alt="selected star">
                                             <?php else: ?>
-                                                <img class="star" style="width: 30px; height: auto;" src="unselected-single-star.png" alt="unselected star">
+                                                <img class="star" src="unselected-single-star.png" alt="unselected star">
                                             <?php endif; ?>
                                         <?php endfor; ?>
                                         <p><?= htmlspecialchars($r['comment']) ?></p>
@@ -208,25 +223,25 @@ Sources used: https://www.searchenginejournal.com/link-title-attribute/335415/
                 $(".stats").on("click", ".following", function() {
                     const name = $(this).data('name');
                     //for server
-                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowing&q=" + name;
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowing&q=" + name;
                     //for local
-                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowing&q=" + name;
+                    // window.location.href = window.location.origin + "/index.php?command=showFriendFollowing&q=" + name;
                     return;
                 });
                 $(".stats").on("click", ".followers", function() {
                     const name = $(this).data('name');
                     //for server
-                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowers&q=" + name;
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendFollowers&q=" + name;
                     //for local
-                    window.location.href = window.location.origin + "/index.php?command=showFriendFollowers&q=" + name;
+                    // window.location.href = window.location.origin + "/index.php?command=showFriendFollowers&q=" + name;
                     return;
                 });
                 $("#collect-table tr.collections").on("click", "td.entry", function() {
                     const id = $(this).data('collection-id');
                     //for server
-                    // window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
+                    window.location.href = window.location.origin + "/vzg5rc/BookShelf/index.php?command=showFriendCollectionBooks&q=" + id;
                     //for local
-                    window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
+                    // window.location.href = window.location.origin + "/index.php?command=showFriendCollectionBooks&q=" + id;
                     return;
                 });
             });
