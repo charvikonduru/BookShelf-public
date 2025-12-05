@@ -185,6 +185,7 @@ class BookShelfController {
             $email = $_POST["usr"] ?? "";
             $password = $_POST["psw"] ?? "";
 
+            $email = strtolower($email);
             // validate login data
             $validation_results = $this->validateLoginFields($email, $password);
 
@@ -1100,6 +1101,7 @@ class BookShelfController {
             $email = $_POST["usr"] ?? "";
             $password = $_POST["psw"] ?? "";
 
+            $email = strtolower($email);
             // validate login data
             $validation_results = $this->validateLoginFields($email, $password);
 
